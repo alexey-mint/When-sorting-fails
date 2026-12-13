@@ -1,5 +1,5 @@
 Figures of the article
-generated: 2026-12-13T13:12:30
+generated: 2026-12-13T16:44:59
 
 fig2	.pdf/.png/.txt	<- results/20260705_223837_nb05_simulation/simulation_summary.csv
 fig3	.pdf/.png/.txt	<- results/20260918_210724_nb07_thresholds/thresholds.csv + critical_error_rates.csv
@@ -9,3 +9,4 @@ figA1	.pdf/.png/.txt	<- results/20260918_210724_nb07_thresholds/thresholds.csv +
 figA2	.pdf/.png/.txt	<- results/20260918_210724_nb07_thresholds/thresholds.csv + critical_error_rates.csv
 fig5	.pdf/.png/.txt	<- results/20260705_223837_nb05_simulation/simulation_summary.csv
 fig6	.pdf/.png/.txt	<- results/20261207_181852_nb04_budget_curves/budget_summary.csv
+fig7	.pdf/.png/.txt	<- results/20261206_115840_nb18_equal_budget_fine/equal_budget_summary.csv

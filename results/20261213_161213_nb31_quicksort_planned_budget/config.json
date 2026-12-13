@@ -1,0 +1,8 @@
+{
+  "purpose": "quicksort against BT on random pairs at the protocol budget ln N + 3 (with and without the pilot)",
+  "sources": [
+    "20261207_192038_nb23_scale",
+    "20261206_115840_nb18_equal_budget_fine"
+  ],
+  "pilot_pairs": 600
+}

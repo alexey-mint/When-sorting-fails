@@ -174,7 +174,7 @@ inputs.
 | Tables 3, S3, S4; Figures 1, S4 | `20260705_223837_nb05_simulation` | `simulation_summary.csv`, `simulation_long.csv` | `nb05_simulation.ipynb` |
 | Table 5; Figure S5 | `20261207_181852_nb04_budget_curves` | `budget_summary.csv`, `budget_long.csv` | `run_tables.py budget` |
 | Table 6 | `20261207_174959_nb14_equal_budget_real_qa2` | `equal_budget_real_summary.csv`, `equal_budget_real_paired.csv` | `run_equal_budget.py --real` |
-| Tables 7, S9, S11–S14; Section S10.1 | `20261206_115840_nb18_equal_budget_fine` | `equal_budget_long.csv` and the summaries | `run_equal_budget.py --fine` |
+| Figure 4; Tables 7, S9, S11–S14 | `20261206_115840_nb18_equal_budget_fine` | `equal_budget_long.csv` and the summaries | `run_equal_budget.py --fine` |
 | Tables 8, S17, S18 | `20261207_190825_nb22_topk` | `topk_real_summary.csv`, `topk_sim_summary.csv` | `run_topk.py` |
 | Table 9 | `20260706_232020_nb06_batch_test` | `shares.csv`, `summary.json`, `report.txt` | `run_tables.py batch` |
 | Figures 2, S2, S3; Tables S5–S7 | `20260918_210724_nb07_thresholds`, from the sweep `20260918_120914_nb07_competence_sweep` | `thresholds.csv`, `critical_error_rates.csv` | `nb07_thresholds.ipynb` |
@@ -182,6 +182,7 @@ inputs.
 | Table S10 | `20261207_173415_nb19_heap_mechanism_qa2` | `heap_mechanism_sim_summary.csv`, `heap_mechanism_real_summary.csv` | `run_mechanism.py` |
 | Tables S15, S16; Section S8.2 | `20261207_175043_nb15_baselines_real_qa2`, `20261205_220620_nb15_baselines_sim` | `baselines_*_summary.csv` | `run_baselines.py` |
 | Table S19 | `20261207_192038_nb23_scale` | `scale_summary.csv` | `run_scale.py` |
+| Section S8.4: quicksort against the protocol budget | `20261213_161213_nb31_quicksort_planned_budget` | `quicksort_planned_budget.csv` | `run_validation.py --which planned` |
 | Table S21 | `20261208_093304_nb26_multiple_comparisons` | the counts per family | `run_validation.py --which holm` |
 | Table S22 | `20261208_101153_nb27_cost_accuracy` | `cost_accuracy_summary.csv` | `run_validation.py --which cost` |
 | Table S23; Section S10.1 | `20261207_175106_nb17_protocol_pdd`, `20261207_175113_nb20_protocol_qa2` | `protocol_*_summary.csv` | `run_validation.py --which pdd`, `qa2` |

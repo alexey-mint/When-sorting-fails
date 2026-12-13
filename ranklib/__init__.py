@@ -12,7 +12,7 @@ The version is that of the authors' working copy; every run record in
 results/runs_log.jsonl carries the version it was computed with.
 """
 
-__version__ = "1.10.0"
+__version__ = "1.11.0"
 
 from .matrix import Matrix, matrix_stats          # noqa: F401
 from .aggregators import (                        # noqa: F401

@@ -15,10 +15,12 @@ P-DD, the protocol, top-k, the Holm correction, cost and accuracy.
     python -X utf8 run_validation.py --which perm_ext   # nb28, P-DD and the translated
                                                         # corpus over 100 input orders
     python -X utf8 run_validation.py --which rerun      # nb29, agreement of repeated runs
+    python -X utf8 run_validation.py --which planned    # nb31, quicksort against BT at
+                                                        # the budget of the protocol
     python -X utf8 run_validation.py --which all
 
 ext, pdd, pdd_topk and perm_ext need the human ratings of P-DD: run
-prepare_pdd.py first. holm reads the saved runs nb15, nb18, nb22 and nb23.
+prepare_pdd.py first. holm and planned read saved runs (nb15, nb18, nb22, nb23).
 Writes only to results/. ZERO LLM calls.
 """
 import argparse
@@ -1230,6 +1232,75 @@ def nb29_rerun_agreement():
     run.finish({"matrices": len(LB)})
 
 
+def nb31_quicksort_planned_budget():
+    """Quicksort against random pairs at the budget the protocol plans.
+
+    The equal-budget runs (nb13, nb18) give BT as many random pairs as
+    quicksort requested. The protocol plans ln N + 3 comparisons per object
+    for BT instead, and the choice of quicksort needs a pilot first. Both are
+    read from the saved realizations of nb23 (N up to 10^4, threshold tie
+    model) and nb18 (N = 400, both tie models): the difference of rho to the
+    true order is paired by realization, the pilot adds 2 * 600 / N
+    comparisons per object to quicksort and nothing to BT, which reuses its
+    pairs. Sign as in Table S14: BT minus quicksort."""
+    R23, R18 = "20261207_192038_nb23_scale", "20261206_115840_nb18_equal_budget_fine"
+    SRC = [os.path.join(HERE, "results", R23, "scale_long.csv"),
+           os.path.join(HERE, "results", R18, "equal_budget_long.csv")]
+    PILOT, T95 = 600, 2.0452          # t quantile for 30 realizations
+    run = Run("nb31_quicksort_planned_budget",
+              {"purpose": "quicksort against BT on random pairs at the "
+                          "protocol budget ln N + 3 (with and without the pilot)",
+               "sources": [R23, R18], "pilot_pairs": PILOT}, inputs=SRC)
+    a = pd.read_csv(SRC[0], encoding="utf-8-sig")
+    a = a[(a.method == "quicksort_order") |
+          ((a.method == "bt_random") & (a.is_conn_rule.astype(str) == "True"))]
+    a = a.assign(source="nb23", tie_model="threshold")
+    b = pd.read_csv(SRC[1], encoding="utf-8-sig")
+    b = b[b.method.isin(["quicksort_order", "bt_random_conn"])]
+    b = b.assign(source="nb18")
+    key = ["source", "tie_model", "n", "error_rate", "tau"]
+    d = pd.concat([a, b], ignore_index=True)[
+        key + ["rep", "method", "d_per_object", "rho_truth"]]
+    isq = d.method == "quicksort_order"
+    j = d[isq].merge(d[~isq], on=key + ["rep"], suffixes=("_qs", "_bt"))
+    assert 2 * len(j) == len(d)
+    j["diff"] = j.rho_truth_bt - j.rho_truth_qs
+    rows = []
+    for k, g in j.groupby(key):
+        assert len(g) == 30
+        ci = T95 * g["diff"].std(ddof=1) / np.sqrt(len(g))
+        m, dq = g["diff"].mean(), g.d_per_object_qs.mean()
+        rows.append({**dict(zip(key, k)), "n_real": len(g),
+                     "d_quicksort": dq,
+                     "d_quicksort_with_pilot": dq + 2 * PILOT / k[2],
+                     "d_bt": g.d_per_object_bt.mean(),
+                     "rho_quicksort": g.rho_truth_qs.mean(),
+                     "rho_bt": g.rho_truth_bt.mean(),
+                     "diff_mean": m, "diff_ci95": ci,
+                     "quicksort_better": bool(m + ci < 0),
+                     "bt_better": bool(m - ci > 0)})
+    df = pd.DataFrame(rows)
+    df["quicksort_cheaper_with_pilot"] = df.d_quicksort_with_pilot < df.d_bt
+    run.save_table(df, "quicksort_planned_budget.csv")
+    for (src, tm, n), g in df.groupby(["source", "tie_model", "n"]):
+        g = g.assign(eps=(100 * g.error_rate).round(1))
+        head = f"{src}, {tm}, N = {n}"
+        for col, fmt in (("diff_mean", "%.3f"),
+                         ("d_quicksort_with_pilot", "%.1f")):
+            run.log(f"{head}: {col} (BT at {g.d_bt.mean():.1f} per object)")
+            run.log(g.pivot(index="eps", columns="tau", values=col)
+                    .to_string(float_format=lambda x, f=fmt: f % x))
+        lst = lambda s: ", ".join(f"({x}, {y})" for x, y in  # noqa: E731
+                                  zip(s.eps, s.tau)) or "none"
+        run.log(f"  quicksort better in {int(g.quicksort_better.sum())}, BT "
+                f"in {int(g.bt_better.sum())} of {len(g)} cells; n.s.: "
+                + lst(g[~g.quicksort_better & ~g.bt_better]))
+        run.log("  quicksort better: " + lst(g[g.quicksort_better]))
+        run.log("  better and cheaper with the pilot: "
+                + lst(g[g.quicksort_better & g.quicksort_cheaper_with_pilot]))
+    run.finish({"cells": len(df)})
+
+
 def matrix_paths_safe(labels):
     from ranklib.experiments import matrix_paths
     return matrix_paths(DATA, labels)
@@ -1240,7 +1311,7 @@ def main():
     ap.add_argument("--which", default="all",
                     choices=["eng", "ext", "traj", "pdd",
                              "qa2", "ties", "pdd_topk", "topk_input", "holm", "cost", "perm_ext",
-                             "rerun", "all"])
+                             "rerun", "planned", "all"])
     a = ap.parse_args()
     if a.which in ("eng", "all"):
         nb08_english()
@@ -1266,6 +1337,8 @@ def main():
         nb28_permuted_external()
     if a.which in ("rerun", "all"):
         nb29_rerun_agreement()
+    if a.which in ("planned", "all"):
+        nb31_quicksort_planned_budget()
 
 
 if __name__ == "__main__":

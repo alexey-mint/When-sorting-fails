@@ -765,3 +765,75 @@ def fig_paper_budget(summary_df, topk=50):
     axes[0].legend(loc="lower right", frameon=False)
     _paper_pads(fig)
     return fig
+
+
+# judges of the quicksort budget figure: (error rate in %, panel title)
+QUICKSORT_BUDGET_JUDGES = ((1.0, "almost error-free judge"),
+                           (9.4, "strong judge"), (21.3, "medium judge"))
+
+
+def _quicksort_budget_series(summary_df, error_pct, tau_max=0.4):
+    """(quicksort, BT at ln N + 3) rows of one judge, threshold tie model."""
+    sub = summary_df[(summary_df.tie_model == "threshold")
+                     & (summary_df.tau <= tau_max + 1e-9)
+                     & ((100 * summary_df.error_rate).round(1) == error_pct)]
+    return [sub[sub.method == m].sort_values("tau")
+            for m in ("quicksort_order", "bt_random_conn")]
+
+
+def fig_paper_quicksort_budget(summary_df):
+    """Fig. 4: accuracy (top) and budget (bottom) against the tie rate:
+    quicksort at the budget it requests, Bradley-Terry on ln N + 3 random
+    comparisons per object. Dotted line: tie rate at which the budgets are
+    equal; shaded: quicksort requests more (equal-budget run, N = 400)."""
+    plt = get_pyplot()
+    _, qc, qm, _ = PAPER_SERIES["quicksort"]
+    _, bc, bm, _ = PAPER_SERIES["bt"]
+    fig, ax = plt.subplots(2, len(QUICKSORT_BUDGET_JUDGES), sharex=True,
+                           sharey="row", figsize=(PAPER_TEXT_W, 3.1),
+                           layout="constrained",
+                           gridspec_kw={"height_ratios": [1.7, 1]})
+    for k, (err, name) in enumerate(QUICKSORT_BUDGET_JUDGES):
+        q, b = _quicksort_budget_series(summary_df, err)
+        for a, col in ((ax[0, k], "rho_mean"), (ax[1, k], "d_mean")):
+            a.plot(b.tau, b[col], color=bc, marker=bm, ls="--", ms=3.6,
+                   lw=1.2, mec="white", mew=0.4, zorder=3,
+                   label="Bradley–Terry on random pairs, "
+                         "ln N + 3 comparisons per object")
+            a.plot(q.tau, q[col], color=qc, marker=qm, ls="-", ms=3.8,
+                   lw=1.2, mec="white", mew=0.4, zorder=4, label="Quicksort")
+            a.grid(alpha=0.25, linewidth=0.4)
+        t = np.linspace(0, q.tau.max(), 2001)
+        dq, db = np.interp(t, q.tau, q.d_mean), float(b.d_mean.mean())
+        ax[1, k].fill_between(t, dq, db, where=dq > db, color=qc, alpha=0.18,
+                              linewidth=0)
+        for a in ax[:, k]:
+            a.axvline(t[dq > db].max(), color="0.45", lw=0.7,
+                      ls=(0, (2, 2)), zorder=1)
+        ax[0, k].set_title(f"ε = {err:g} % ({name})")
+        ax[1, k].set_xlabel("Tie rate τ")
+    ax[0, 0].set_ylim(0.58, 1.02)
+    ax[1, 0].set_ylim(0, 20)
+    ax[1, 0].set_yticks([0, 5, 10, 15, 20])
+    ax[1, 0].set_xticks([0, 0.1, 0.2, 0.3, 0.4])
+    ax[0, 0].set_ylabel("ρ to the true order")
+    ax[1, 0].set_ylabel("Comparisons\nper object")
+    fig.align_ylabels(ax[:, 0])
+    handles, labels = ax[0, 0].get_legend_handles_labels()
+    fig.legend(handles[::-1], labels[::-1], loc="outside lower center",
+               ncol=2, frameon=False)
+    _paper_pads(fig)
+    return fig
+
+
+def data_quicksort_budget(summary_df):
+    """Numbers behind fig_paper_quicksort_budget."""
+    out = []
+    for err, name in QUICKSORT_BUDGET_JUDGES:
+        q, b = _quicksort_budget_series(summary_df, err)
+        d = q[["tau", "rho_mean", "d_mean"]].merge(
+            b[["tau", "rho_mean", "d_mean"]], on="tau",
+            suffixes=("_quicksort", "_bt"))
+        out.append((f"error rate {err:g} % ({name}), threshold tie model, "
+                    f"N = 400", d))
+    return out

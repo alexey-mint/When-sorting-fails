@@ -119,13 +119,15 @@ def build_paper():
     plus a <name>.txt with the plotted numbers, in a NEW folder
     figures/<time>_paper/. fig2 = Fig. 1, fig3 = Fig. 2, fig4 = Fig. 3,
     fig1 = Fig. S1, figA1 and figA2 = Figs. S2 and S3, fig5 = Fig. S4,
-    fig6 = Fig. S5."""
+    fig6 = Fig. S5, fig7 = Fig. 4."""
     src = {
         "nb02": latest_run_dir("nb02_algorithms_bench", "methods_long.csv"),
         "nb03": latest_run_dir("nb03_input_order", "input_order_summary.csv"),
         "nb04": latest_run_dir("nb04_budget_curves", "budget_summary.csv"),
         "nb05": latest_run_dir("nb05_simulation", "simulation_summary.csv"),
         "nb07": latest_run_dir("nb07_thresholds", "thresholds.csv"),
+        "nb18": latest_run_dir("nb18_equal_budget_fine",
+                               "equal_budget_summary.csv"),
     }
     for k, v in src.items():
         print(f"{k:<6}{os.path.basename(v) if v else 'MISSING'}")
@@ -139,6 +141,7 @@ def build_paper():
     sim = _read_csv(os.path.join(src["nb05"], "simulation_summary.csv"))
     th = _read_csv(os.path.join(src["nb07"], "thresholds.csv"))
     zdf = _read_csv(os.path.join(src["nb07"], "critical_error_rates.csv"))
+    equal = _read_csv(os.path.join(src["nb18"], "equal_budget_summary.csv"))
     topk = 50
     cfg = os.path.join(src["nb04"], "config.json")
     if os.path.exists(cfg):
@@ -179,6 +182,9 @@ def build_paper():
         ("fig6", lambda: figures.fig_paper_budget(budget, topk=topk),
          figures.data_fig1_budget(budget, topk=topk),
          where("nb04", "budget_summary.csv")),
+        ("fig7", lambda: figures.fig_paper_quicksort_budget(equal),
+         figures.data_quicksort_budget(equal),
+         where("nb18", "equal_budget_summary.csv")),
     ]
     stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
     out_dir = os.path.join(FIGURES, f"{stamp}_paper")

@@ -1,0 +1,35 @@
+Data behind paper figure fig7
+source: results/20261206_115840_nb18_equal_budget_fine/equal_budget_summary.csv
+
+=== error rate 1 % (almost error-free judge), threshold tie model, N = 400 ===
+  tau  rho_mean_quicksort  d_mean_quicksort  rho_mean_bt  d_mean_bt
+0.000               0.999            17.624        0.946      8.991
+0.025               0.998            12.360        0.948      8.991
+0.050               0.995             9.829        0.953      8.991
+0.100               0.981             7.657        0.957      8.991
+0.150               0.957             6.514        0.958      8.991
+0.200               0.928             5.792        0.958      8.991
+0.300               0.847             4.738        0.952      8.991
+0.400               0.748             3.971        0.938      8.991
+
+=== error rate 9.4 % (strong judge), threshold tie model, N = 400 ===
+  tau  rho_mean_quicksort  d_mean_quicksort  rho_mean_bt  d_mean_bt
+0.000               0.946            16.652        0.926      8.991
+0.025               0.946            12.989        0.928      8.991
+0.050               0.944            11.149        0.932      8.991
+0.100               0.938             8.589        0.942      8.991
+0.150               0.918             7.077        0.945      8.991
+0.200               0.890             5.977        0.944      8.991
+0.300               0.821             4.778        0.941      8.991
+0.400               0.727             3.979        0.929      8.991
+
+=== error rate 21.3 % (medium judge), threshold tie model, N = 400 ===
+  tau  rho_mean_quicksort  d_mean_quicksort  rho_mean_bt  d_mean_bt
+0.000               0.756            15.540        0.847      8.991
+0.025               0.765            13.130        0.843      8.991
+0.050               0.762            11.336        0.850      8.991
+0.100               0.760             9.062        0.864      8.991
+0.150               0.754             7.685        0.863      8.991
+0.200               0.730             6.604        0.866      8.991
+0.300               0.674             5.157        0.874      8.991
+0.400               0.613             4.287        0.863      8.991
