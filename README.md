@@ -1,8 +1,7 @@
 # When Sorting Fails: data and code
 
 Data and code for the article **"When Sorting Fails: Ranking from LLM Pairwise
-Comparisons Under High Tie Rates"** [PLACEHOLDER: journal reference and DOI of
-the article].
+Comparisons Under High Tie Rates"** (manuscript in preparation).
 
 The article studies what happens when a ranking is extracted from the pairwise
 verdicts of a large language model (LLM) that often answers "equal" or
@@ -259,7 +258,8 @@ pandas 2.3.3 and matplotlib 3.11.1, on Windows.
 
 ## Citation
 
-The article: [PLACEHOLDER: citation of the article.]
+The article: manuscript in preparation. The reference will be added after
+publication.
 
 The corpus: Mints, O. (2026). YouTube comment dialogues: 399 parent comment –
 reply pairs from a socio-political discussion, translated into English
