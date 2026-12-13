@@ -17,10 +17,13 @@ P-DD, the protocol, top-k, the Holm correction, cost and accuracy.
     python -X utf8 run_validation.py --which rerun      # nb29, agreement of repeated runs
     python -X utf8 run_validation.py --which planned    # nb31, quicksort against BT at
                                                         # the budget of the protocol
+    python -X utf8 run_validation.py --which planned_topk  # nb32, the same for quickselect
+    python -X utf8 run_validation.py --which set_size   # nb33, sorts at N = 200 to 2000
     python -X utf8 run_validation.py --which all
 
 ext, pdd, pdd_topk and perm_ext need the human ratings of P-DD: run
-prepare_pdd.py first. holm and planned read saved runs (nb15, nb18, nb22, nb23).
+prepare_pdd.py first. holm, planned and planned_topk read saved runs (nb15, nb18,
+nb22, nb23).
 Writes only to results/. ZERO LLM calls.
 """
 import argparse
@@ -1301,6 +1304,106 @@ def nb31_quicksort_planned_budget():
     run.finish({"cells": len(df)})
 
 
+def nb32_quickselect_planned_budget():
+    """Quickselect against random pairs at the budget the protocol plans.
+
+    As nb31, for top-k queries: precision@k of quickselect at the budget it
+    requests and of BT at ln N + 3 random comparisons per object, paired by
+    realization of nb23 (threshold tie model, N up to 10^4). Positive
+    difference: quickselect is more accurate. The pilot adds 2 * 600 / N
+    comparisons per object to quickselect."""
+    R23 = "20261207_192038_nb23_scale"
+    SRC = os.path.join(HERE, "results", R23, "scale_long.csv")
+    PILOT, T95 = 600, 2.0452          # t quantile for 30 realizations
+    run = Run("nb32_quickselect_planned_budget",
+              {"purpose": "quickselect against BT on random pairs at the "
+                          "protocol budget ln N + 3 (with and without the pilot)",
+               "source": R23, "pilot_pairs": PILOT}, inputs=[SRC])
+    a = pd.read_csv(SRC, encoding="utf-8-sig")
+    key = ["n", "error_rate", "tau"]
+    b = a[(a.method == "bt_random") & (a.is_conn_rule.astype(str) == "True")]
+    rows = []
+    for k in (10, 50):
+        q = a[a.method == f"quickselect_k{k}"]
+        j = q.merge(b, on=key + ["rep"], suffixes=("_qsel", "_bt"))
+        assert len(j) == len(q) == len(b)
+        j["diff"] = j[f"prec{k}_qsel"] - j[f"prec{k}_bt"]
+        for kk, g in j.groupby(key):
+            assert len(g) == 30
+            m, ci = g["diff"].mean(), T95 * g["diff"].std(ddof=1) / np.sqrt(30)
+            dq = g.d_per_object_qsel.mean()
+            rows.append({"k": k, **dict(zip(key, kk)), "n_real": len(g),
+                         "d_quickselect": dq,
+                         "d_quickselect_with_pilot": dq + 2 * PILOT / kk[0],
+                         "d_bt": g.d_per_object_bt.mean(),
+                         "precision_quickselect": g[f"prec{k}_qsel"].mean(),
+                         "precision_bt": g[f"prec{k}_bt"].mean(),
+                         "diff_mean": m, "diff_ci95": ci,
+                         "quickselect_better": bool(m - ci > 0),
+                         "bt_better": bool(m + ci < 0)})
+    df = pd.DataFrame(rows)
+    run.save_table(df, "quickselect_planned_budget.csv")
+    for (k, n), g in df.groupby(["k", "n"]):
+        g = g.assign(eps=(100 * g.error_rate).round(1))
+        run.log(f"k = {k}, N = {n}: quickselect - BT at ln N + 3 "
+                f"({g.d_bt.mean():.1f} per object)")
+        run.log(g.pivot(index="eps", columns="tau", values="diff_mean")
+                .to_string(float_format=lambda x: f"{x:+.3f}"))
+        z = g[g.tau <= 0.2 + 1e-9]
+        for lab, zz in (("eps <= 9.4 %", z[z.eps <= 9.4]), ("all eps", z)):
+            run.log(f"  tau <= 0.2, {lab}: difference {zz.diff_mean.min():+.3f}"
+                    f" to {zz.diff_mean.max():+.3f}, significantly worse in "
+                    f"{int(zz.bt_better.sum())} of {len(zz)}; quickselect asks "
+                    f"{zz.d_quickselect.min():.1f}-{zz.d_quickselect.max():.1f}"
+                    f" per object")
+    run.finish({"cells": len(df)})
+
+
+def _heap_n_job(args):
+    n, tau, rep, beta = args
+    from ranklib.simulation import gen_verdicts
+    rng = np.random.default_rng([20261213, n, int(round(100 * tau)), rep])
+    s = rng.standard_normal(n)
+    V, _tie = gen_verdicts(s, beta, "threshold", tau, rng)
+    VL = V.tolist()
+    true = ranks_from_order(list(np.argsort(-s, kind="stable")))
+    order = [int(x) for x in rng.permutation(n)]
+    out = []
+    for algo in ("heapsort", "quicksort", "merge"):
+        o, c = run_sort(algo, lambda i, j: VL[i][j], order, seed=rep)
+        out.append({"n": n, "tau": tau, "rep": rep, "algorithm": algo,
+                    "rho_truth": spearman(ranks_from_order(o), true),
+                    "d_per_object": 2 * c / n})
+    return out
+
+
+def nb33_sorts_by_set_size():
+    """Does the tie rate at which a sort fails depend on the set size?
+
+    Heapsort, quicksort and merge sort in the simulation at beta = 4
+    (eps = 9.4 %), threshold tie model, random input order, N = 200 to 2000,
+    30 realizations per point."""
+    from concurrent.futures import ProcessPoolExecutor
+    NS, TAUS, REPS, BETA = (200, 400, 1000, 2000), (0.1, 0.2, 0.3, 0.4, 0.6), 30, 4.0
+    run = Run("nb33_sorts_by_set_size",
+              {"purpose": "dependence of the thresholds of the sorting algorithms on the set size",
+               "ns": list(NS), "taus": list(TAUS), "reps": REPS, "beta": BETA},
+              inputs=[])
+    jobs = [(n, t, r, BETA) for n in NS for t in TAUS for r in range(REPS)]
+    with ProcessPoolExecutor(8) as ex:
+        rows = [x for y in ex.map(_heap_n_job, jobs) for x in y]
+    df = pd.DataFrame(rows)
+    run.save_table(df, "sorts_by_set_size_long.csv")
+    s = (df.groupby(["algorithm", "n", "tau"]).rho_truth
+         .agg(["mean", "std", "size"]).reset_index())
+    s["ci95"] = 2.0452 * s["std"] / np.sqrt(s["size"])
+    run.save_table(s, "sorts_by_set_size_summary.csv")
+    run.log(s.pivot(index=["algorithm", "n"], columns="tau", values="mean")
+            .to_string(float_format="%.3f"))
+    run.log(f"largest 95 % half-width: {s.ci95.max():.3f}")
+    run.finish({"realizations": len(jobs)})
+
+
 def matrix_paths_safe(labels):
     from ranklib.experiments import matrix_paths
     return matrix_paths(DATA, labels)
@@ -1311,7 +1414,8 @@ def main():
     ap.add_argument("--which", default="all",
                     choices=["eng", "ext", "traj", "pdd",
                              "qa2", "ties", "pdd_topk", "topk_input", "holm", "cost", "perm_ext",
-                             "rerun", "planned", "all"])
+                             "rerun", "planned",
+                             "planned_topk", "set_size", "all"])
     a = ap.parse_args()
     if a.which in ("eng", "all"):
         nb08_english()
@@ -1339,6 +1443,10 @@ def main():
         nb29_rerun_agreement()
     if a.which in ("planned", "all"):
         nb31_quicksort_planned_budget()
+    if a.which in ("planned_topk", "all"):
+        nb32_quickselect_planned_budget()
+    if a.which in ("set_size", "all"):
+        nb33_sorts_by_set_size()
 
 
 if __name__ == "__main__":

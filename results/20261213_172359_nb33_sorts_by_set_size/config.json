@@ -1,0 +1,18 @@
+{
+  "purpose": "dependence of the thresholds of the sorting algorithms on the set size",
+  "ns": [
+    200,
+    400,
+    1000,
+    2000
+  ],
+  "taus": [
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.6
+  ],
+  "reps": 30,
+  "beta": 4.0
+}

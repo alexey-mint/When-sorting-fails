@@ -22,7 +22,7 @@ Tables and figures are numbered as in the article; "S" marks the supplement.
 | `run_scale.py` | The budget rule and top-k at N up to 10,000 | Table S19 | ~100 min, 14 processes |
 | `run_variants.py` | Quicksort without the reversal, min-heap, the PRP heapsort | Table S8 | seconds |
 | `run_mechanism.py` | Phase ablation of heapsort | Table S10 | ~2 min |
-| `run_validation.py --which …` | Translated corpus, P-DD, the protocol, top-k on P-DD, the Holm correction, cost and accuracy, quicksort against the protocol budget | Sections 4.5, 4.6, S8.4, S8.5, S8.6, S10 | ~4 min for `all` |
+| `run_validation.py --which …` | Translated corpus, P-DD, the protocol, top-k on P-DD, the Holm correction, cost and accuracy, quicksort and quickselect against the protocol budget, the sorts by set size | Sections 4.2, 4.5, 4.6, S8.4, S8.5, S8.6, S10 | ~6 min for `all` |
 | `run_connectivity.py` | Connectivity of a random comparison graph (Erdős–Rényi bound checked by Monte Carlo) | Section 4.4 | seconds |
 | `regen_figures.py --paper` | Rebuilds the figures of the article from the saved tables | Figures 1–4, S1–S5 | ~1 min |
 | `prepare_pdd.py` | Converts the P-DD release file to the collector's input schema | Sections 4.6, S10 | seconds |

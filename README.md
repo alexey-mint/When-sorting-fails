@@ -183,6 +183,8 @@ inputs.
 | Tables S15, S16; Section S8.2 | `20261207_175043_nb15_baselines_real_qa2`, `20261205_220620_nb15_baselines_sim` | `baselines_*_summary.csv` | `run_baselines.py` |
 | Table S19 | `20261207_192038_nb23_scale` | `scale_summary.csv` | `run_scale.py` |
 | Section S8.4: quicksort against the protocol budget | `20261213_161213_nb31_quicksort_planned_budget` | `quicksort_planned_budget.csv` | `run_validation.py --which planned` |
+| Sections 4.5, S8.4: quickselect against the protocol budget | `20261213_172358_nb32_quickselect_planned_budget` | `quickselect_planned_budget.csv` | `run_validation.py --which planned_topk` |
+| Sections 4.2, S8.4: sorting algorithms at N = 200 to 2,000 | `20261213_172359_nb33_sorts_by_set_size` | `sorts_by_set_size_summary.csv` | `run_validation.py --which set_size` |
 | Table S21 | `20261208_093304_nb26_multiple_comparisons` | the counts per family | `run_validation.py --which holm` |
 | Table S22 | `20261208_101153_nb27_cost_accuracy` | `cost_accuracy_summary.csv` | `run_validation.py --which cost` |
 | Table S23; Section S10.1 | `20261207_175106_nb17_protocol_pdd`, `20261207_175113_nb20_protocol_qa2` | `protocol_*_summary.csv` | `run_validation.py --which pdd`, `qa2` |
