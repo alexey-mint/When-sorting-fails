@@ -1,0 +1,5 @@
+﻿k,method,prec_human,prec_reference
+10,bt_full_tournament,0.4,1.0
+10,copeland_reference,0.4,1.0
+25,bt_full_tournament,0.5428571428571428,1.0
+25,copeland_reference,0.5428571428571428,1.0

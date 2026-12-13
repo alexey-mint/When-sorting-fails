@@ -1,0 +1,12 @@
+{
+  "purpose": "agreement between repeated runs of the sorting algorithms",
+  "matrices": [
+    "Gemma4-v3-bidir",
+    "Gemma4-v3-uni",
+    "Gemma4-v2",
+    "Qwen3-v3-bidir",
+    "llama-v2"
+  ],
+  "n_input_orders": 30,
+  "n_pivot_seeds": 10
+}

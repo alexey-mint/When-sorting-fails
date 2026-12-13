@@ -1,0 +1,15 @@
+pilot 600 pairs: estimated tie rate 0.388 (range 0.345–0.435, tournament 0.387); decision “random pairs + BT” in 30 of 30
+             method  budget_mean  d_mean  rho_reference_mean  rho_reference_ci95
+bt_random_qs_budget      869.933   4.361               0.866               0.010
+     heapsort_order     2006.767  10.059               0.320               0.042
+        merge_order     2535.000  12.707               0.629               0.010
+  protocol_bt_2conn     3586.000  17.975               0.979               0.001
+   protocol_bt_conn     1793.000   8.987               0.949               0.002
+    quicksort_order      869.933   4.361               0.809               0.026
+            method  budget  rho_reference
+bt_full_tournament   79401          1.000
+copeland_reference   79401          1.000
+             method              vs  diff_rho_reference_mean  diff_ci95  share_method_better
+   protocol_bt_conn quicksort_order                   0.1403     0.0261               1.0000
+bt_random_qs_budget quicksort_order                   0.0578     0.0206               0.9667
+   protocol_bt_conn     merge_order                   0.3196     0.0107               1.0000

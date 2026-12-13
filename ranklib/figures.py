@@ -303,7 +303,7 @@ def fig2c_suitability(summary_df):
 
 # ======================= data behind each figure =============================
 # Each data_<fig>() returns a list of (section_title, DataFrame) — exactly the
-# numbers the matching builder plots. Used by _regen_figures.py to write a
+# numbers the matching builder plots. Used by regen_figures.py to write a
 # <fig>.txt next to the image. The selection/pivot expressions mirror the
 # builders (shared helpers where the selection is non-trivial), so the dumped
 # tables equal what is drawn.
@@ -519,3 +519,249 @@ def data_threshold_curves(th_df, z_df, algorithm="quicksort",
                      f"even at zero tie rate",
                      z[["criterion", "critical_errors_per_100", "status"]]))
     return sections
+
+
+# ====================== figures of the article ======================
+# Drawn at the size they are printed (IEEE two-column page: text 7.16 in,
+# column 3.5 in), so fonts stay at 7-8 pt without scaling; no in-plot titles
+# (the captions carry them); article labels for algorithms and matrices. The
+# builders above are left unchanged for the notebooks and nb07.
+
+PAPER_TEXT_W = 7.16
+PAPER_COL_W = 3.5
+PAPER_RC = {
+    "font.size": 8, "axes.labelsize": 8, "axes.titlesize": 8,
+    "xtick.labelsize": 7, "ytick.labelsize": 7, "legend.fontsize": 7,
+    "legend.title_fontsize": 7,
+    "axes.linewidth": 0.6, "xtick.major.width": 0.6, "ytick.major.width": 0.6,
+    "lines.linewidth": 1.1, "lines.markersize": 3,
+    "pdf.fonttype": 42, "ps.fonttype": 42,
+}
+MATRIX_LABEL = {"Gemma4-v3-bidir": "GA2", "Gemma4-v3-uni": "GA1",
+                "Gemma4-v2": "GR1", "llama-v2": "LR2",
+                "Qwen3-v3-bidir": "QA2"}
+# (label, colour, marker, line style); Okabe-Ito palette, colour-blind safe.
+# Copeland coincides with Bradley-Terry and bubble sort with insertion sort,
+# so each pair is drawn once.
+PAPER_SERIES = {
+    "bt": ("Bradley–Terry", "#0072B2", "s", "--"),
+    "winrate": ("Win rate", "#56B4E9", "^", "--"),
+    "rank_centrality": ("Rank Centrality", "#009E73", "D", "--"),
+    "quicksort": ("Quicksort", "#D55E00", "o", "-"),
+    "merge": ("Merge sort", "#E69F00", "v", "-"),
+    "heapsort": ("Heapsort", "#CC79A7", "P", "-"),
+    "insertion": ("Insertion, bubble", "#000000", "x", "-"),
+}
+PAPER_AGGS = ("bt", "winrate", "rank_centrality")
+PAPER_SORTS = ("quicksort", "merge", "heapsort", "insertion")
+MATRIX_COLOR = {"GA2": "#0072B2", "GA1": "#56B4E9", "GR1": "#009E73",
+                "LR2": "#D55E00", "QA2": "#CC79A7"}
+MATRIX_MARKER = {"GA2": "s", "GA1": "^", "GR1": "D", "LR2": "o", "QA2": "v"}
+
+
+def paper_rc():
+    """Context manager with the paper style; wrap drawing AND saving in it."""
+    import matplotlib
+    get_pyplot()
+    return matplotlib.rc_context(PAPER_RC)
+
+
+def _paper_pads(fig):
+    """Tight constrained-layout pads: the figure keeps its print size and
+    nothing (axis labels, outside legends) is clipped."""
+    fig.get_layout_engine().set(w_pad=0.02, h_pad=0.02, wspace=0.03,
+                                hspace=0.03)
+
+
+def _paper_errorbar(ax, algo, x, y, err, label=None):
+    name, color, marker, ls = PAPER_SERIES[algo]
+    return ax.errorbar(x, y, yerr=err, color=color, marker=marker, ls=ls,
+                       ms=3, lw=1.0, elinewidth=0.5, capsize=1.2,
+                       label=name if label is None else label)
+
+
+def _matrix_positions(summary_df):
+    """Real matrices ordered by tie rate -> (positions, tick labels)."""
+    m = (summary_df[["matrix", "tie_rate"]].drop_duplicates("matrix")
+         .sort_values("tie_rate"))
+    pos = {k: i for i, k in enumerate(m.matrix)}
+    ticks = [f"{MATRIX_LABEL.get(k, k)}\n{100 * t:.1f} %"
+             for k, t in zip(m.matrix, m.tie_rate)]
+    return pos, ticks
+
+
+def fig_paper_degradation(summary_df, betas=(0.5, 1.5, 4.0)):
+    """Fig. 1: degradation curves, one panel per competence level, shared
+    y-axis and legend (threshold tie model, random input order)."""
+    plt = get_pyplot()
+    sub = _sim_random_subset(summary_df)
+    fig, axes = plt.subplots(1, len(betas), sharey=True,
+                             figsize=(PAPER_TEXT_W, 2.55),
+                             layout="constrained")
+    for ax, beta in zip(axes, betas):
+        part = sub[sub.beta == beta]
+        for algo in PAPER_AGGS + PAPER_SORTS:
+            g = part[part.algorithm == algo].sort_values("tau")
+            if g.empty:
+                continue
+            label = "Bradley–Terry, Copeland" if algo == "bt" else None
+            _paper_errorbar(ax, algo, g.tau, g.rho_truth_mean,
+                            g.rho_truth_std, label=label)
+        ax.axhline(0, color="0.6", lw=0.5)
+        ax.set_xticks([0, 0.2, 0.4, 0.6, 0.8])
+        ax.set_xlabel("Tie rate τ")
+        ax.set_title(f"β = {beta:g}")
+    axes[0].set_ylabel("ρ to the true order")
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="outside lower center", ncol=4,
+               frameon=False)
+    _paper_pads(fig)
+    return fig
+
+
+def fig_paper_thresholds(th_df, z_df, algorithm="quicksort",
+                         order_kind="random", criteria=(0.95, 0.90, 0.85),
+                         xlim=None, ylim=None):
+    """Fig. 2 (quicksort) and Figs. S2-S3 (merge sort, heapsort): maximum
+    tolerable tie rate vs judge error rate; open circle = the error rate at
+    which the criterion fails even without ties."""
+    plt = get_pyplot()
+    fig, ax = plt.subplots(figsize=(PAPER_COL_W, 2.45),
+                           layout="constrained")
+    for crit in criteria:
+        style, color = CRITERION_STYLE.get(crit, ("-o", None))
+        x, y, lo, hi = _threshold_series(th_df, z_df, algorithm, order_kind,
+                                         crit)
+        if not len(x):
+            continue
+        ax.plot(x, y, style, color=color, ms=3, lw=1.1,
+                label=f"ρ ≥ {crit:g}")
+        ok = np.isfinite(lo) & np.isfinite(hi)
+        if ok.any():
+            ax.fill_between(x[ok], lo[ok], hi[ok], color=color, alpha=0.18,
+                            linewidth=0)
+        ax.plot([x[-1]], [y[-1]], "o", color=color, ms=4.5, mfc="white",
+                mew=1.0, zorder=5)
+    ax.set_xlabel("Judge error rate ε, %")
+    ax.set_ylabel("Maximum tolerable tie rate τ")
+    if xlim is not None:
+        ax.set_xlim(*xlim)
+    if ylim is not None:
+        ax.set_ylim(*ylim)
+    else:
+        ax.set_ylim(bottom=0)
+    ax.grid(alpha=0.25, linewidth=0.4)
+    ax.legend(loc="upper right", title="Criterion", frameon=False)
+    _paper_pads(fig)
+    return fig
+
+
+def fig_paper_input_order(summary_df):
+    """Fig. 3: correlation of the extracted rank with the input order, mean ±
+    sigma over random permutations, real matrices ordered by tie rate."""
+    plt = get_pyplot()
+    fig, ax = plt.subplots(figsize=(PAPER_COL_W, 2.45),
+                           layout="constrained")
+    pos, ticks = _matrix_positions(summary_df)
+    for algo in PAPER_SORTS:
+        g = summary_df[summary_df.algorithm == algo].copy()
+        if g.empty:
+            continue
+        g["x"] = g.matrix.map(pos)
+        g = g.sort_values("x")
+        _paper_errorbar(ax, algo, g.x, g.rho_input_mean, g.rho_input_std)
+    ax.set_xticks(range(len(ticks)))
+    ax.set_xticklabels(ticks)
+    ax.axhline(0, color="0.6", lw=0.5)
+    ax.set_ylabel("ρ to the input order")
+    ax.legend(loc="lower left", frameon=False, ncol=2)
+    _paper_pads(fig)
+    return fig
+
+
+def fig_paper_methods_vs_tie_rate(perm_df, long_df):
+    """Fig. S1: agreement with the reference vs tournament tie rate on the
+    real matrices; aggregators on the full matrix, sorting algorithms as mean
+    ± sigma over random input permutations (as in Table 2)."""
+    plt = get_pyplot()
+    fig, ax = plt.subplots(figsize=(PAPER_COL_W, 2.9),
+                           layout="constrained")
+    for algo in PAPER_AGGS:
+        g = (long_df[long_df.method == algo].groupby("tie_rate")
+             .rho_vs_gold.mean().reset_index().sort_values("tie_rate"))
+        if not g.empty:
+            _paper_errorbar(ax, algo, g.tie_rate * 100, g.rho_vs_gold, None)
+    for algo in PAPER_SORTS:
+        g = perm_df[perm_df.algorithm == algo].sort_values("tie_rate")
+        if not g.empty:
+            _paper_errorbar(ax, algo, g.tie_rate * 100, g.rho_gold_mean,
+                            g.rho_gold_std)
+    ax.axhline(0, color="0.6", lw=0.5)
+    ax.set_xlabel("Tournament tie rate, %")
+    ax.set_ylabel("ρ to the reference")
+    fig.legend(loc="outside lower center", ncol=3, frameon=False)
+    _paper_pads(fig)
+    return fig
+
+
+def fig_paper_input_leak(summary_df, beta=1.5):
+    """Fig. S4: correlation with the input order when the input is positively
+    correlated with the true order (simulation). None if not simulated."""
+    tm = _sim_tie_model(summary_df)
+    sub = summary_df[(summary_df.tie_model == tm)
+                     & (summary_df.beta == beta)
+                     & (summary_df.order_kind == "pos")
+                     & (summary_df.kind == "sort")]
+    if sub.empty:
+        return None
+    plt = get_pyplot()
+    fig, ax = plt.subplots(figsize=(PAPER_COL_W, 2.45),
+                           layout="constrained")
+    for algo in PAPER_SORTS:
+        g = sub[sub.algorithm == algo].sort_values("tau")
+        if not g.empty:
+            _paper_errorbar(ax, algo, g.tau, g.rho_input_mean,
+                            g.rho_input_std)
+    ax.axhline(0, color="0.6", lw=0.5)
+    ax.set_xticks([0, 0.2, 0.4, 0.6, 0.8])
+    ax.set_xlabel("Tie rate τ")
+    ax.set_ylabel("ρ to the input order")
+    ax.legend(loc="lower left", frameon=False, ncol=2)
+    _paper_pads(fig)
+    return fig
+
+
+def fig_paper_budget(summary_df, topk=50):
+    """Fig. S5: random pairs with Bradley-Terry vs share of the pairs (log
+    scale): rho to the reference (mean and range over three draws) and the
+    overlap of the bottom positions."""
+    from matplotlib.ticker import NullFormatter
+    plt = get_pyplot()
+    fig, axes = plt.subplots(1, 2, figsize=(PAPER_TEXT_W, 2.5),
+                             layout="constrained")
+    order = (summary_df[["matrix", "tie_rate"]].drop_duplicates("matrix")
+             .sort_values("tie_rate").matrix)
+    for m in order:
+        g = summary_df[summary_df.matrix == m].sort_values("rate")
+        lab = MATRIX_LABEL.get(m, m)
+        color, marker = MATRIX_COLOR.get(lab), MATRIX_MARKER.get(lab, "o")
+        label = f"{lab} ({100 * g.tie_rate.iloc[0]:.0f} % ties)"
+        axes[0].errorbar(g.rate * 100, g.rho_mean,
+                         yerr=[g.rho_mean - g.rho_min, g.rho_max - g.rho_mean],
+                         color=color, marker=marker, ms=3, lw=1.0,
+                         elinewidth=0.5, capsize=1.2, label=label)
+        axes[1].plot(g.rate * 100, g.bot_mean, color=color, marker=marker,
+                     ms=3, lw=1.0, label=label)
+    for ax in axes:
+        ax.set_xscale("log")
+        ax.set_xticks([1, 2, 5, 10, 20, 50])
+        ax.set_xticklabels(["1", "2", "5", "10", "20", "50"])
+        ax.xaxis.set_minor_formatter(NullFormatter())
+        ax.set_xlabel("Share of the pairs of the full tournament, %")
+    axes[0].axhline(0.95, color="0.5", ls=":", lw=0.8)
+    axes[0].set_ylabel("ρ to the reference")
+    axes[1].axhline(40, color="0.5", ls=":", lw=0.8)
+    axes[1].set_ylabel(f"Overlap of the bottom {topk} positions")
+    axes[0].legend(loc="lower right", frameon=False)
+    _paper_pads(fig)
+    return fig

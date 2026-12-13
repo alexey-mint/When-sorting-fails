@@ -1,7 +1,9 @@
-# Versions of the published runs (Python 3.10).
-numpy==2.2.2
-pandas==2.2.3
-matplotlib==3.10.0
+# The runs of July to October 2026 used Python 3.10 with numpy 2.2.2,
+# pandas 2.2.3 and matplotlib 3.10.0; those of December 2026 used Python 3.12
+# with the versions below. Both give the same tables.
+numpy==2.5.1
+pandas==2.3.3
+matplotlib==3.11.1
 # notebooks
 jupyter
 # collector.py (tournament.ipynb, Phase A)

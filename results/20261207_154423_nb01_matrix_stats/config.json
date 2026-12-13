@@ -1,0 +1,9 @@
+{
+  "MATRICES": [
+    "Gemma4-v3-bidir",
+    "Gemma4-v3-uni",
+    "Gemma4-v2",
+    "llama-v2",
+    "Qwen3-v3-bidir"
+  ]
+}

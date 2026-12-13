@@ -1,0 +1,10 @@
+{
+  "purpose": "Holm correction for the counts of significant cells reported in the article",
+  "alpha": 0.05,
+  "sources": [
+    "results/20261206_115840_nb18_equal_budget_fine/equal_budget_long.csv",
+    "results/20261205_220620_nb15_baselines_sim/equal_budget_long.csv",
+    "results/20261207_190825_nb22_topk/topk_sim_long.csv",
+    "results/20261207_192038_nb23_scale/scale_long.csv"
+  ]
+}

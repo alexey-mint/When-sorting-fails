@@ -1,0 +1,40 @@
+{
+  "NB_ID": "nb19_heap_mechanism_qa2",
+  "TAUS": [
+    0.0,
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    1.0
+  ],
+  "BETAS": [
+    4.0,
+    1.5,
+    0.5
+  ],
+  "TIE_MODELS": [
+    "threshold",
+    "const"
+  ],
+  "REPS": 30,
+  "N": 400,
+  "MASTER_SEED": 20261208,
+  "REAL": true,
+  "N_PERM": 100,
+  "PERM_SEED0": 1000,
+  "MATRICES": [
+    "Gemma4-v3-bidir",
+    "Gemma4-v3-uni",
+    "Gemma4-v2",
+    "llama-v2",
+    "Qwen3-v3-bidir"
+  ]
+}

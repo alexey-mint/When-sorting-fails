@@ -1,0 +1,4 @@
+﻿method,vs,diff_rho_reference_mean,diff_ci95,share_method_better
+protocol_bt_conn,quicksort_order,0.1402829767796451,0.026055571227287855,1.0
+bt_random_qs_budget,quicksort_order,0.057810745371525175,0.020631647834282004,0.9666666666666667
+protocol_bt_conn,merge_order,0.3195653368441073,0.010712478567832919,1.0

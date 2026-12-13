@@ -1,0 +1,11 @@
+{
+  "matrices": {
+    "llama-v2": "matrices/LR2.jsonl",
+    "Gemma4-v2": "matrices/GR1.jsonl",
+    "Gemma4-v3-uni": "matrices/GA1.jsonl",
+    "Gemma4-v3-bidir": "matrices/GA2.jsonl"
+  },
+  "matrices_extra": {
+    "Qwen3-v3-bidir": "matrices/QA2.jsonl"
+  }
+}

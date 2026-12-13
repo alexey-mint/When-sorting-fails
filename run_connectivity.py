@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Connectivity of a random comparison graph: Erdős–Rényi vs Monte Carlo (nb11).
 
-Backs the budget-scaling statements of the article (Sections 3.4, 3.5, 4, 5).
+Backs the budget-scaling statements of the article (Section 4.4).
 When only a random subset of pairs is compared, the Bradley–Terry model and
 Rank Centrality need the comparison graph to be connected. With d comparisons
 per object on average the graph is connected with probability about
@@ -11,7 +11,7 @@ d(P) = ln N - ln(-ln P) comparisons per object; ln N + 3 gives P ≈ 0.95.
 The script checks the formula by Monte Carlo for N = 399 (our corpus) and
 N = 200 (P-DD) and writes results/<time>_nb11_connectivity/ with
 connectivity.csv, thresholds.csv, report.txt and config.json, plus a record in
-results/runs_log.jsonl. The published run is results/20260926_134640_nb11_connectivity.
+runs_log.jsonl. The published run is results/20260926_134640_nb11_connectivity.
 
     python -X utf8 run_connectivity.py
 

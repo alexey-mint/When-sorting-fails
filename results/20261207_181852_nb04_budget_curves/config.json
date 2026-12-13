@@ -1,0 +1,25 @@
+{
+  "MATRICES": [
+    "Gemma4-v3-bidir",
+    "Gemma4-v3-uni",
+    "Gemma4-v2",
+    "llama-v2",
+    "Qwen3-v3-bidir"
+  ],
+  "RATES": [
+    0.01,
+    0.02,
+    0.05,
+    0.1,
+    0.2,
+    0.5
+  ],
+  "SEEDS": [
+    0,
+    1,
+    2
+  ],
+  "TOPK": 50,
+  "VALIDATE": true,
+  "TRAJECTORY": true
+}

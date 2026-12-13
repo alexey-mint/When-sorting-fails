@@ -1,0 +1,20 @@
+{
+  "NB_ID": "nb15_baselines_real_qa2",
+  "N_PERM": 100,
+  "PERM_SEED0": 1000,
+  "RATES": [
+    0.01,
+    0.02,
+    0.05,
+    0.1
+  ],
+  "BUDGET_SEEDS": 10,
+  "N_RUNS": 30,
+  "MATRICES": [
+    "Gemma4-v3-bidir",
+    "Gemma4-v3-uni",
+    "Gemma4-v2",
+    "llama-v2",
+    "Qwen3-v3-bidir"
+  ]
+}

@@ -1,0 +1,32 @@
+                                                          family test  cells  first_better_raw  second_better_raw  ns_raw  first_better_holm  second_better_holm  ns_holm
+         nb18 BT random (qs budget) - quicksort, both tie models    t    180               143                 32       5                141                  31        8
+      nb18 BT random (fixed budget) - quicksort, both tie models    t    180               160                 19       1                160                  19        1
+                       nb15 repeated_qs_bt_conn - bt_random_conn    t    162                 0                155       7                  0                 154        8
+                     nb15 repeated_qs_bt_2conn - bt_random_2conn    t    162                 2                155       5                  2                 154        6
+                           nb15 quicksort_coin - quicksort_order    t    162               103                  0      59                 59                   0      103
+                                   nb15 merge_coin - merge_order    t    162               144                  0      18                144                   0       18
+                             nb15 heapsort_coin - heapsort_order    t    162               135                  0      27                117                   0       45
+                       nb22 k=10 BT equal budget - heapsort_topk sign     90                21                 56      13                 20                  52       18
+                          nb22 k=10 BT equal budget - merge_full sign     90                31                 39      20                 27                  35       28
+                   nb22 k=10 BT equal budget - prp_heapsort_topk sign     90                18                 63       9                 11                  58       21
+                         nb22 k=10 BT equal budget - quickselect sign     90                 0                 67      23                  0                  62       28
+                      nb22 k=10 BT equal budget - quicksort_full sign     90                 2                 57      31                  0                  51       39
+                          nb22 k=10 BT equal budget - tournament sign     90                 8                 69      13                  0                  63       27
+                       nb22 k=50 BT equal budget - heapsort_topk sign     90                49                 33       8                 47                  32       11
+                          nb22 k=50 BT equal budget - merge_full sign     90                63                 18       9                 57                  17       16
+                   nb22 k=50 BT equal budget - prp_heapsort_topk sign     90                43                 38       9                 40                  34       16
+                         nb22 k=50 BT equal budget - quickselect sign     90                 9                 61      20                  5                  54       31
+                      nb22 k=50 BT equal budget - quicksort_full sign     90                21                 37      32                 10                  31       49
+                          nb22 k=50 BT equal budget - tournament sign     90                24                 53      13                 19                  49       22
+                nb23 N=400 BT at budget of quicksort - quicksort sign     90                57                 25       8                 57                  25        8
+  nb23 N=400 BT at budget of quickselect k=10 - quickselect k=10 sign     90                 0                 69      21                  0                  60       30
+  nb23 N=400 BT at budget of quickselect k=50 - quickselect k=50 sign     90                 6                 57      27                  2                  53       35
+               nb23 N=1000 BT at budget of quicksort - quicksort sign     90                58                 26       6                 58                  25        7
+ nb23 N=1000 BT at budget of quickselect k=10 - quickselect k=10 sign     90                 0                 74      16                  0                  65       25
+ nb23 N=1000 BT at budget of quickselect k=50 - quickselect k=50 sign     90                 1                 70      19                  0                  64       26
+               nb23 N=3000 BT at budget of quicksort - quicksort sign     90                61                 25       4                 61                  25        4
+ nb23 N=3000 BT at budget of quickselect k=10 - quickselect k=10 sign     90                 0                 83       7                  0                  76       14
+ nb23 N=3000 BT at budget of quickselect k=50 - quickselect k=50 sign     90                 0                 80      10                  0                  76       14
+              nb23 N=10000 BT at budget of quicksort - quicksort sign     90                61                 25       4                 61                  24        5
+nb23 N=10000 BT at budget of quickselect k=10 - quickselect k=10 sign     90                 0                 86       4                  0                  78       12
+nb23 N=10000 BT at budget of quickselect k=50 - quickselect k=50 sign     90                 0                 84       6                  0                  80       10

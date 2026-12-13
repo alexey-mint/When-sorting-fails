@@ -1,0 +1,11 @@
+{
+  "purpose": "tie rate by deciles of the distance in the Copeland reference of the same matrix",
+  "bins": 10,
+  "matrices": [
+    "Gemma4-v3-bidir",
+    "Gemma4-v3-uni",
+    "Gemma4-v2",
+    "Qwen3-v3-bidir",
+    "llama-v2"
+  ]
+}

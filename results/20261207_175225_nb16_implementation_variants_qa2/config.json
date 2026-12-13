@@ -1,0 +1,16 @@
+{
+  "NB_ID": "nb16_implementation_variants_qa2",
+  "N_PERM": 100,
+  "PERM_SEED0": 1000,
+  "TOPK_LIST": [
+    10,
+    50
+  ],
+  "MATRICES": [
+    "Gemma4-v3-bidir",
+    "Gemma4-v3-uni",
+    "Gemma4-v2",
+    "llama-v2",
+    "Qwen3-v3-bidir"
+  ]
+}

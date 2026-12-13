@@ -1,0 +1,10 @@
+{
+  "purpose": "the protocol of the article on QA2 (Qwen3-14B), collected after the thresholds had been set; reference: Copeland on QA2",
+  "pilot_pairs": 600,
+  "tau_max_for_sorting": 0.2,
+  "d_conn": 8.988961416889865,
+  "budget_conn": 1793,
+  "budget_2conn": 3586,
+  "draws": 30,
+  "seeds": "draw r: pairs random.Random(32000 + r); permutation random.Random(33000 + r); pivot seed r"
+}

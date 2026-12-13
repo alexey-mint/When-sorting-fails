@@ -1,0 +1,11 @@
+{
+  "purpose": "trajectory tie rate of the sorting algorithms vs the tournament tie rate (Section 3.2 of the article)",
+  "n_perm": 100,
+  "perm_seed0": 1000,
+  "file_order_quicksort_seeds": [
+    0,
+    1,
+    2
+  ],
+  "definition": "ties among unique requested pairs / unique requested pairs"
+}

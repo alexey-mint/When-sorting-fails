@@ -1,0 +1,25 @@
+-- P-DD: 100 permutations
+-- GA2: 100 permutations
+-- GA2(en_ru): 100 permutations
+-- GA2(en): 100 permutations
+    matrix algorithm  rho_reference_mean  rho_reference_sd  rho_input_mean  rho_human_mean  rho_human_sd
+       GA2    bubble               0.182             0.052           0.968             NaN           NaN
+       GA2  heapsort               0.670             0.100           0.006             NaN           NaN
+       GA2 insertion               0.182             0.052           0.968             NaN           NaN
+       GA2     merge               0.882             0.017           0.259             NaN           NaN
+       GA2 quicksort               0.928             0.025          -0.131             NaN           NaN
+   GA2(en)    bubble               0.162             0.054           0.979             NaN           NaN
+   GA2(en)  heapsort               0.775             0.061           0.007             NaN           NaN
+   GA2(en) insertion               0.162             0.054           0.979             NaN           NaN
+   GA2(en)     merge               0.905             0.014           0.230             NaN           NaN
+   GA2(en) quicksort               0.944             0.011          -0.098             NaN           NaN
+GA2(en_ru)    bubble               0.182             0.055           0.972             NaN           NaN
+GA2(en_ru)  heapsort               0.712             0.090           0.007             NaN           NaN
+GA2(en_ru) insertion               0.182             0.055           0.972             NaN           NaN
+GA2(en_ru)     merge               0.897             0.014           0.241             NaN           NaN
+GA2(en_ru) quicksort               0.941             0.024          -0.103             NaN           NaN
+      P-DD    bubble               0.522             0.077           0.755           0.493         0.073
+      P-DD  heapsort               0.771             0.042           0.021           0.724         0.037
+      P-DD insertion               0.522             0.077           0.755           0.493         0.073
+      P-DD     merge               0.831             0.023           0.340           0.769         0.028
+      P-DD quicksort               0.896             0.037          -0.234           0.812         0.028

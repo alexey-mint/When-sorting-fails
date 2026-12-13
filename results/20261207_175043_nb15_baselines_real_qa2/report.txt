@@ -1,0 +1,90 @@
+-- llama-v2: Davidson full nu=11.512 rho=1.0000; coin-flip sorts over 100 permutations ...
+   budget fractions (0.01, 0.02, 0.05, 0.1) x 10 seeds ...
+   equal budget, 30 runs ...
+-- Gemma4-v2: Davidson full nu=3.821 rho=1.0000; coin-flip sorts over 100 permutations ...
+   budget fractions (0.01, 0.02, 0.05, 0.1) x 10 seeds ...
+   equal budget, 30 runs ...
+-- Gemma4-v3-uni: Davidson full nu=2.702 rho=1.0000; coin-flip sorts over 100 permutations ...
+   budget fractions (0.01, 0.02, 0.05, 0.1) x 10 seeds ...
+   equal budget, 30 runs ...
+-- Gemma4-v3-bidir: Davidson full nu=3.400 rho=1.0000; coin-flip sorts over 100 permutations ...
+   budget fractions (0.01, 0.02, 0.05, 0.1) x 10 seeds ...
+   equal budget, 30 runs ...
+-- Qwen3-v3-bidir: Davidson full nu=12.942 rho=1.0000; coin-flip sorts over 100 permutations ...
+   budget fractions (0.01, 0.02, 0.05, 0.1) x 10 seeds ...
+   equal budget, 30 runs ...
+
+A. Full matrix / coin-flip rule (mean over permutations):
+         matrix    method rule  rho_gold_mean  rho_gold_std  rho_input_mean  rho_input_std  comparisons_mean  davidson_nu
+      Gemma4-v2    bubble coin          0.097         0.054           0.986          0.006         55031.040          NaN
+      Gemma4-v2  heapsort coin          0.523         0.061          -0.021          0.049          3266.680          NaN
+      Gemma4-v2 insertion coin          0.097         0.054           0.986          0.006          3093.670          NaN
+      Gemma4-v2     merge coin          0.835         0.016           0.004          0.082          2824.050          NaN
+      Gemma4-v2 quicksort coin          0.822         0.046           0.004          0.049          3101.150          NaN
+Gemma4-v3-bidir    bubble coin          0.279         0.053           0.930          0.013         69287.650          NaN
+Gemma4-v3-bidir  heapsort coin          0.851         0.033           0.006          0.051          4312.480          NaN
+Gemma4-v3-bidir insertion coin          0.279         0.053           0.930          0.013          8209.380          NaN
+Gemma4-v3-bidir     merge coin          0.940         0.007          -0.003          0.061          2867.490          NaN
+Gemma4-v3-bidir quicksort coin          0.936         0.015          -0.004          0.052          3256.620          NaN
+  Gemma4-v3-uni    bubble coin          0.191         0.055           0.962          0.009         61760.200          NaN
+  Gemma4-v3-uni  heapsort coin          0.748         0.042           0.004          0.056          3892.110          NaN
+  Gemma4-v3-uni insertion coin          0.191         0.055           0.962          0.009          5783.240          NaN
+  Gemma4-v3-uni     merge coin          0.904         0.012          -0.006          0.070          2843.890          NaN
+  Gemma4-v3-uni quicksort coin          0.900         0.025          -0.007          0.052          3223.910          NaN
+ Qwen3-v3-bidir    bubble coin          0.138         0.044           0.962          0.010         74511.280          NaN
+ Qwen3-v3-bidir  heapsort coin          0.581         0.055          -0.035          0.053          3537.790          NaN
+ Qwen3-v3-bidir insertion coin          0.138         0.044           0.962          0.010          4279.890          NaN
+ Qwen3-v3-bidir     merge coin          0.820         0.017          -0.001          0.067          2863.860          NaN
+ Qwen3-v3-bidir quicksort coin          0.810         0.045          -0.002          0.052          3116.890          NaN
+       llama-v2    bubble coin          0.025         0.047           0.999          0.000          9983.920          NaN
+       llama-v2  heapsort coin          0.127         0.072          -0.138          0.062          2466.210          NaN
+       llama-v2 insertion coin          0.025         0.047           0.999          0.000          1232.960          NaN
+       llama-v2     merge coin          0.635         0.031           0.015          0.082          2786.480          NaN
+       llama-v2 quicksort coin          0.608         0.064           0.002          0.054          2949.410          NaN
+       llama-v2  davidson full          1.000           NaN             NaN            NaN               NaN       11.512
+      Gemma4-v2  davidson full          1.000           NaN             NaN            NaN               NaN        3.821
+  Gemma4-v3-uni  davidson full          1.000           NaN             NaN            NaN               NaN        2.702
+Gemma4-v3-bidir  davidson full          1.000           NaN             NaN            NaN               NaN        3.400
+ Qwen3-v3-bidir  davidson full          1.000           NaN             NaN            NaN               NaN       12.942
+
+B. Fixed fractions of pairs:
+method                bt_random  davidson_random  repeated_qs_bt
+matrix          rate                                            
+Gemma4-v2       0.01      0.845            0.838           0.796
+                0.02      0.933            0.929           0.854
+                0.05      0.977            0.976           0.946
+                0.10      0.989            0.989           0.977
+Gemma4-v3-bidir 0.01      0.862            0.857           0.907
+                0.02      0.944            0.941           0.933
+                0.05      0.984            0.983           0.975
+                0.10      0.993            0.993           0.991
+Gemma4-v3-uni   0.01      0.849            0.843           0.845
+                0.02      0.935            0.931           0.862
+                0.05      0.979            0.978           0.952
+                0.10      0.990            0.990           0.978
+Qwen3-v3-bidir  0.01      0.862            0.851           0.823
+                0.02      0.941            0.936           0.897
+                0.05      0.981            0.981           0.964
+                0.10      0.991            0.991           0.984
+llama-v2        0.01      0.808            0.801           0.688
+                0.02      0.894            0.891           0.833
+                0.05      0.954            0.953           0.930
+                0.10      0.978            0.978           0.962
+
+C. Budget of one quicksort run (30 runs):
+         matrix                  method  budget_mean  rho_mean  rho_ci95  n
+      Gemma4-v2   davidson_random_equal     1191.833     0.891     0.008 30
+      Gemma4-v2 quicksort_coin_bt_pairs     3103.167     0.936     0.004 30
+      Gemma4-v2    quicksort_coin_order     3103.167     0.833     0.015 30
+Gemma4-v3-bidir   davidson_random_equal     1302.167     0.921     0.004 30
+Gemma4-v3-bidir quicksort_coin_bt_pairs     3239.600     0.911     0.003 30
+Gemma4-v3-bidir    quicksort_coin_order     3239.600     0.940     0.005 30
+  Gemma4-v3-uni   davidson_random_equal     1575.100     0.930     0.004 30
+  Gemma4-v3-uni quicksort_coin_bt_pairs     3161.867     0.919     0.004 30
+  Gemma4-v3-uni    quicksort_coin_order     3161.867     0.904     0.007 30
+ Qwen3-v3-bidir   davidson_random_equal      848.100     0.848     0.011 30
+ Qwen3-v3-bidir quicksort_coin_bt_pairs     3101.267     0.922     0.004 30
+ Qwen3-v3-bidir    quicksort_coin_order     3101.267     0.807     0.017 30
+       llama-v2   davidson_random_equal      649.433     0.751     0.010 30
+       llama-v2 quicksort_coin_bt_pairs     2952.467     0.904     0.004 30
+       llama-v2    quicksort_coin_order     2952.467     0.594     0.028 30

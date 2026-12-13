@@ -3,33 +3,50 @@
 Run everything from the package root. Only `tournament.ipynb` (through
 `collector.py`) calls a language model; everything else works on stored data.
 Each simulation run writes a NEW folder `results/<YYYYMMDD_HHMMSS>_<id>/` and
-appends one line to `results/runs_log.jsonl`; nothing that already exists is
+appends one line to `runs_log.jsonl` in the package root (the records of the
+published runs are in `results/runs_log.jsonl`); nothing that already exists is
 overwritten. The published runs stay next to your own runs, so the two can be
 compared file by file.
 
-| File | What it does | Article | Runtime | Output |
-|---|---|---|---|---|
-| `tournament.ipynb` + `collector.py` | Collects a complete tournament with an LLM judge (Phase A) and analyses a matrix without the model (Phase B) | Sections 2.2, 2.3, 2.8 (all seven matrices) | Phase A: hours; Phase B: ~1 min | `tournaments/` |
-| `nb05_simulation.ipynb` | Controlled simulation, experiment E7 | Tables 4–6, Figures 2 and 5 | ~25 min (full grid) | `results/<time>_nb05_simulation/` |
-| `nb07_thresholds.ipynb` | Judge competence × tie rate sweep; applicability thresholds of the sorts | Figure 3, Figures A1–A2, Tables A1–A3 | ~30 s; the sweep itself ~2.5 h | `results/<time>_nb07_competence_sweep/`, `results/<time>_nb07_thresholds/` |
-| `run_connectivity.py` | Connectivity of a random comparison graph (Erdős–Rényi bound checked by Monte Carlo) | Sections 3.4, 3.5, 4 | seconds | `results/<time>_nb11_connectivity/` |
-| `regen_figures.py` | Rebuilds the figures from the saved tables | Figures 1–6, A1, A2 | ~1 min | `figures/<time>/` |
-| `prepare_pdd.py` | Converts the P-DD release file to the collector's input schema | Section 4 | seconds | `data/pdd_context_200.csv` |
+Tables and figures are numbered as in the article; "S" marks the supplement.
+
+| File | What it does | Article | Runtime |
+|---|---|---|---|
+| `tournament.ipynb` + `collector.py` | Collects a complete tournament with an LLM judge (Phase A) and analyses a matrix without the model (Phase B) | Sections 3.2, 3.3, S2 (all eight matrices) | Phase A: hours; Phase B: ~1 min |
+| `run_tables.py` | Matrix statistics, the algorithms over 100 input orders, budget curves, the batch test | Tables 1, 2, 4, 5, 9, S2 | ~4 min |
+| `nb05_simulation.ipynb` | Controlled simulation, experiment E4 | Tables 3, S3, S4; Figures 1, S4 | ~25 min (full grid) |
+| `nb07_thresholds.ipynb` | Judge competence × tie rate sweep; applicability thresholds of the sorts | Figures 2, S2, S3; Tables S5–S7 | ~30 s; the sweep itself ~2.5 h |
+| `run_equal_budget.py` | Three ways of spending the budget of a quicksort run: real matrices (`--real`) and simulation (`--fine`) | Tables 6, 7, S9, S11–S14 | ~1 min; `--fine` ~45 min |
+| `run_baselines.py` | Davidson model, repeated quicksort + BT, coin flip on ties (`--real`, `--sim`) | Tables S15, S16; Section S8.2 | ~2 min; `--sim` ~40 min |
+| `run_topk.py` | Top-k selection at an equal budget | Tables 8, S17, S18 | ~12 min, 14 processes |
+| `run_scale.py` | The budget rule and top-k at N up to 10,000 | Table S19 | ~100 min, 14 processes |
+| `run_variants.py` | Quicksort without the reversal, min-heap, the PRP heapsort | Table S8 | seconds |
+| `run_mechanism.py` | Phase ablation of heapsort | Table S10 | ~2 min |
+| `run_validation.py --which …` | Translated corpus, P-DD, the protocol, top-k on P-DD, the Holm correction, cost and accuracy | Sections 4.5, 4.6, S8.5, S8.6, S10 | ~4 min for `all` |
+| `run_connectivity.py` | Connectivity of a random comparison graph (Erdős–Rényi bound checked by Monte Carlo) | Section 4.4 | seconds |
+| `regen_figures.py --paper` | Rebuilds the figures of the article from the saved tables | Figures 1–3, S1–S5 | ~1 min |
+| `prepare_pdd.py` | Converts the P-DD release file to the collector's input schema | Sections 4.6, S10 | seconds |
+
+The module docstring of each script lists its options. The long simulations
+(`run_topk.py`, `run_scale.py`) set the number of processes in `WORKERS`; the
+results do not depend on it.
 
 ## Environment
 
-Python 3.10 with the packages in `requirements.txt` (numpy 2.2.2, pandas
-2.2.3, matplotlib 3.10.0; Jupyter for the notebooks). These are the versions
-of the published runs. With them, on Windows, a rerun reproduces the published
-tables byte for byte (see "Verification" below). With other versions small
-differences in the last digits are possible.
+Python 3.12 with the packages in `requirements.txt`; Jupyter for the notebooks.
+The runs dated July to October 2026 were made with Python 3.10 and slightly
+older versions of the same packages. With other versions small differences in
+the last digits are possible.
+
+`run_validation.py --which ext`, `pdd`, `pdd_topk` and `perm_ext` need the human
+ratings of P-DD: run `prepare_pdd.py` first.
 
 ## tournament.ipynb and collector.py — collecting a tournament
 
-The notebook the authors used to collect the seven matrices, cleaned up; the
+The notebook the authors used to collect the eight matrices, cleaned up; the
 logic lives in `collector.py`. All settings are in the first code cell.
 
-- `PRESET` — one of the seven matrices. Each preset fixes:
+- `PRESET` — one of the eight matrices. Each preset fixes:
   - the instruction (`prompts/`);
   - the presentation: both orders, or one call per pair in a random order;
   - the note for top-level comments;
@@ -39,7 +56,8 @@ logic lives in `collector.py`. All settings are in the first code cell.
   published one in `data/matrices/` (`"published"`).
 - `N_ROWS` — `None` for all objects, or a small number for a first test.
 - `SERVER_URL` / `OLLAMA_URL` — the model servers: llama-server with its
-  OpenAI-compatible endpoint for Gemma4:26, and Ollama for llama3.1:8b.
+  OpenAI-compatible endpoint for Gemma4:26 and Qwen3-14B, and Ollama for
+  llama3.1:8b.
 
 **Phase A** puts every pair to the judge and appends each verdict to
 `tournaments/<input>_REF_<backend>_<model>_<instruction>_<order>.cache.jsonl`,
@@ -54,8 +72,8 @@ in the format of the published matrices.
 - Failed calls and answers without a letter count as "equal" and are listed in
   `tournaments/failures.log`.
 
-The Russian original of the corpus is not published, so GA2, GA1, GR1 and LR2
-cannot be collected again. The English presets (GA2_en_ru, GA2_en) and PDD
+The Russian original of the corpus is not published, so GA2, GA1, GR1, QA2
+and LR2 cannot be collected again. The English presets (GA2_en_ru, GA2_en) and PDD
 can, with the same model served locally.
 
 **Phase B** needs no model. It builds the reference rankings of the full
@@ -73,16 +91,17 @@ the two references.
 `prompts/registry.json`, which also sets the language of the note for
 top-level comments; only the two backends used for the published matrices are
 kept. With a stub judge it sends the same prompts and stores the same records
-as the original for all seven configurations.
+as the original for the seven configurations of the first matrices; QA2 uses the
+configuration of GA2 with another model.
 
-## nb05_simulation.ipynb — controlled simulation (E7)
+## nb05_simulation.ipynb — controlled simulation (E4)
 
 A synthetic judge ranks 400 objects with hidden N(0, 1) strengths. The judge
 is described by its competence β and its tie rate τ, with two tie models
 (constant and threshold). The input order of the objects is random, positively
 correlated with the truth, or the mirror of the latter. Every realization
 generates one full verdict matrix and runs all nine algorithms on it. The
-design is described in Section 2.7 of the article.
+design is described in Section 3.7 of the article.
 
 All parameters are in the first code cell (`PARAMS`):
 
@@ -101,7 +120,7 @@ Outputs:
 
 - `simulation_long.csv` — one row per realization × algorithm.
 - `simulation_summary.csv` — means and standard deviations per combination.
-  Tables 4–6 of the article are taken from this file: threshold tie model,
+  Tables 3, S3 and S4 are taken from this file: threshold tie model,
   random input order, β = 4 / 1.5 / 0.5.
 - `suitability.csv` — the largest τ at which an algorithm still clears ρ ≥ 0.90
   or 0.95 under the worst input order.
@@ -130,10 +149,10 @@ at which the criterion fails even without ties.
 
 Outputs:
 
-- `thresholds.csv` — Tables A1–A3.
+- `thresholds.csv` — Tables S5–S7.
 - `critical_error_rates.csv`.
-- `fig_thresholds_<algorithm>` — Figure 3 (quicksort), Figures A1 (merge) and
-  A2 (heapsort).
+- `fig_thresholds_<algorithm>` — Figure 2 (quicksort), Figures S2 (merge sort)
+  and S3 (heapsort).
 - `report.txt`.
 
 ## run_connectivity.py — how many random pairs are enough
@@ -157,35 +176,30 @@ Outputs:
   and 0.99.
 - `report.txt`.
 
-This is the basis for rescaling the budget of Section 3.4 to a set of another
-size.
+This is the basis of the budget rule of Section 4.4.
 
 ## regen_figures.py — figures from the saved tables
 
 ```bash
-python -X utf8 regen_figures.py          # rebuild all figures
+python -X utf8 regen_figures.py --paper  # the figures of the article
+python -X utf8 regen_figures.py          # the working versions, one plot per file
 python -X utf8 regen_figures.py --list   # only show which run feeds which figure
 ```
 
 For every figure the script takes the freshest run folder that contains the
-required table, rebuilds the figure with `ranklib.figures` (the same builders
-the notebooks use) and writes PNG (300 dpi), SVG and a `.txt` file with the
-plotted numbers into `figures/<time>/`. The figures of the article:
+required table and rebuilds the figure with `ranklib.figures`. With `--paper`
+it writes PDF, PNG and a `.txt` file with the plotted numbers into
+`figures/<time>_paper/`:
 
 | Article | File |
 |---|---|
-| Figure 1 | `fig_methods_vs_tie_rate` |
-| Figure 2 | `fig2_degradation_beta0.5`, `_beta1.5`, `_beta4` |
-| Figure 3 | `fig_thresholds_quicksort` |
-| Figure 4 | `fig3_input_order` |
-| Figure 5 | `fig2b_input_leak` |
-| Figure 6 | `fig1_budget` |
-| Figure A1 | `fig_thresholds_merge` |
-| Figure A2 | `fig_thresholds_heapsort` |
-
-`fig2c_suitability` is an extra view of the simulation that is not in the
-article. The folder shipped in `figures/` was produced by this script from the
-published tables.
+| Figure 1 | `fig2` |
+| Figure 2 | `fig3` |
+| Figure 3 | `fig4` |
+| Figure S1 | `fig1` |
+| Figures S2, S3 | `figA1`, `figA2` |
+| Figure S4 | `fig5` |
+| Figure S5 | `fig6` |
 
 ## prepare_pdd.py — the external data set
 
@@ -219,21 +233,24 @@ identical to the file the PDD matrix was collected on. `--check` only reports.
 | `sorts.py` | Bubble, insertion, merge, heapsort, quicksort with a comparator; any input order; comparison counting |
 | `metrics.py` | Spearman ρ, top/bottom overlaps, non-transitivity (sampled and exact) |
 | `figures.py` | All figure builders and the functions that export the plotted numbers |
-| `experiments.py` | The runners called by the notebooks |
+| `topk.py` | Quickselect, heapsort stopped after k extractions, the PRP heapsort, the tournament tree |
+| `baselines.py` | Davidson model, repeated quicksort, coin flip on ties, heapsort variants |
+| `mechanism.py` | Heapsort with ties resolved by an oracle in one phase; blocked extractions |
+| `scale.py` | A judge with verdicts on demand for N up to 10,000 |
+| `matrix.py`, `budget.py`, `bench.py` | Verdict matrices, budget curves, all nine algorithms on one matrix |
+| `published.py`, `validate.py` | Numbers of the first collection reports and the comparison with them |
+| `experiments.py` | The runners called by the scripts and the notebooks |
 | `runlog.py` | Run folders and `runs_log.jsonl` |
 
-`ranklib` is the part of the authors' offline experiment stand that does not
-depend on the comment corpus; its version (1.4.2) is the version the published
-results were computed with. The code that produced the other published runs
-(nb01–nb04, nb06, nb08–nb10: analysis of the verdict matrices) is available
-from the authors on request.
+The version of `ranklib` is that of the authors' working copy; each record in
+`results/runs_log.jsonl` names the version that computed the run.
 
 ## Run folders and the run log
 
 Every run folder contains `config.json` (the parameters exactly as passed),
 the output tables (CSV, UTF-8 with BOM), `report.txt`, and the figures for the
 runs that draw them. Each run also appends one JSON line to
-`results/runs_log.jsonl`:
+`runs_log.jsonl`:
 
 - `run_id`, `nb_id`, `status`, `started_at`, `duration_seconds`;
 - `ranklib_version`, `git_commit` (the authors' repository), `python`;
@@ -248,22 +265,8 @@ inputs the runs read.
 
 ## Verification
 
-Reruns from this package were compared with the published files:
-
-- `nb05_simulation.ipynb` with `QUICK=False`: `simulation_long.csv`,
-  `simulation_summary.csv`, `suitability.csv`, `field_points.csv`,
-  `report.txt` and `config.json` are identical to
-  `results/20260705_223837_nb05_simulation`;
-- `nb07_thresholds` (from the published sweep): `thresholds.csv`,
-  `critical_error_rates.csv`, `report.txt` and `config.json` are identical;
-  the three threshold figures are byte-identical to Figures 3, A1 and A2 of
-  the article;
-- `run_connectivity.py`: all four files are identical;
-- `prepare_pdd.py`: the derived file is identical to the one the PDD matrix
-  was collected on;
-- `regen_figures.py`: the figures are pixel-identical to the authors' figure
-  set of 20 July 2026;
-- `collector.py`: with a stub judge, the same prompts, stored records and
-  counters as the original collection code for all seven configurations;
-- `tournament.ipynb`, Phase B on the published PDD matrix: the same report as
-  the authors' original run.
+Reruns from a clean copy of this package reproduce the published tables; what
+was compared, and how, is listed in [README.md](README.md#verification). To check
+your own rerun, compare the files of the new run folder with those of the
+published one. A later version of `run_baselines.py --sim` writes one extra
+column (`pilot_tie_hat`); the other columns are the same.

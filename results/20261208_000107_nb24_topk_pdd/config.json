@@ -1,0 +1,12 @@
+{
+  "purpose": "item 4 of the protocol (top-k) on P-DD as held-out data, scored against the human top k and the Copeland reference",
+  "pilot_pairs": 600,
+  "draws": 100,
+  "k_thresholds": {
+    "10": 0.4,
+    "25": 0.3
+  },
+  "budget_conn": 830,
+  "seeds": "draw r: pairs random.Random(34000 + r); permutation random.Random(35000 + r); pivot seed r",
+  "human_ties": "fractional precision: objects tied with the k-th human mean share the free slots"
+}

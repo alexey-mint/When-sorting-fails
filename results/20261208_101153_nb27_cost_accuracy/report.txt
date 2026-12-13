@@ -1,0 +1,18 @@
+-- Gemma4-v3-bidir: 100 permutations
+-- llama-v2: 100 permutations
+GA2 tournament wall time 58559 s, 0.7375 s/pair
+         matrix          method  pairs_mean  pairs_min  pairs_max  rho_reference  prec10  corr_input  calls_mean  model_minutes
+Gemma4-v3-bidir bt_random_2conn    3586.000       3586       3586          0.982   0.557      -0.005    7172.000         44.079
+Gemma4-v3-bidir  bt_random_conn    1793.000       1793       1793          0.951   0.403      -0.005    3586.000         22.039
+Gemma4-v3-bidir full_tournament   79401.000      79401      79401          1.000   1.000       0.000  158802.000        975.991
+Gemma4-v3-bidir        heapsort    3007.920       2286       3418          0.670   0.695       0.006    6015.840         36.973
+Gemma4-v3-bidir           merge    2615.330       2541       2708          0.882   0.716       0.259    5230.660         32.147
+Gemma4-v3-bidir quickselect_k10     665.740        398       1527            NaN   0.692         NaN    1331.480          8.183
+Gemma4-v3-bidir       quicksort    1302.850       1011       1680          0.932   0.680      -0.125    2605.700         16.015
+       llama-v2 bt_random_2conn    3586.000       3586       3586          0.950   0.556       0.002    7172.000         44.079
+       llama-v2  bt_random_conn    1793.000       1793       1793          0.904   0.424       0.003    3586.000         22.039
+       llama-v2 full_tournament   79401.000      79401      79401          1.000   1.000       0.000  158802.000        975.991
+       llama-v2        heapsort     956.070        870       1103         -0.205   0.120      -0.588    1912.140         11.752
+       llama-v2           merge    2049.250       1982       2106          0.285   0.205       0.819    4098.500         25.189
+       llama-v2 quickselect_k10     507.800        398        733            NaN   0.228         NaN    1015.600          6.242
+       llama-v2       quicksort     642.370        504        835          0.603   0.226      -0.414    1284.740          7.896

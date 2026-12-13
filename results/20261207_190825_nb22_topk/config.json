@@ -1,0 +1,46 @@
+{
+  "NB_ID": "nb22_topk",
+  "MATRICES": [
+    "Gemma4-v3-bidir",
+    "Gemma4-v3-uni",
+    "Gemma4-v2",
+    "llama-v2",
+    "Qwen3-v3-bidir"
+  ],
+  "KS": [
+    10,
+    50
+  ],
+  "N_PERM": 100,
+  "PERM_SEED0": 1000,
+  "RAND_SEED0": 100,
+  "TAUS": [
+    0.0,
+    0.025,
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.3,
+    0.4,
+    0.6,
+    0.8
+  ],
+  "BETAS": [
+    4.0,
+    1.5,
+    0.5
+  ],
+  "ERROR_LEVELS": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    13
+  ],
+  "REPS": 30,
+  "N": 400,
+  "MASTER_SEED": 20261209,
+  "WORKERS": 14
+}

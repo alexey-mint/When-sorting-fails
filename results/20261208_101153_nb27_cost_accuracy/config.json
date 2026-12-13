@@ -1,0 +1,11 @@
+{
+  "purpose": "summary table “cost - accuracy” for the supplement",
+  "matrices": [
+    "Gemma4-v3-bidir",
+    "llama-v2"
+  ],
+  "n_perm": 100,
+  "k": 10,
+  "ga2_wall_seconds": 58559.452,
+  "seconds_per_pair": 0.7375152957771313
+}

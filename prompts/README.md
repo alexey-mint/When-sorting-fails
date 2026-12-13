@@ -7,7 +7,7 @@ in `data/matrices/` were collected. `collector.py` reads them through
 | File | Criterion | Language | Matrices |
 |---|---|---|---|
 | `relevance_v2.txt` | relevance | Russian | GR1, LR2 |
-| `auth_v3.txt` | authenticity | Russian | GA2, GA1, GA2_en_ru |
+| `auth_v3.txt` | authenticity | Russian | GA2, GA1, QA2, GA2_en_ru |
 | `auth_eng_v3.txt` | authenticity | English | GA2_en |
 | `coh_eng_v1.txt` | coherence | English | PDD |
 
@@ -29,7 +29,7 @@ The template is filled with Python's `str.format`:
   description of the video. The note says that the reply should be judged
   against the topic of the video rather than for literal correspondence with
   the description. It is added only when the collection runs with
-  `root_clause=True`: all six corpus matrices do, P-DD does not. The note is
+  `root_clause=True`: all seven corpus matrices do, P-DD does not. The note is
   also added only when at least one of the two pairs is a top-level comment.
   In that case the "both" variant from `registry.json` is used if both pairs
   are top-level; otherwise the "one" variant, with `{side}` = A or B. The note

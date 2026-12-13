@@ -1,0 +1,16 @@
+{
+  "purpose": "input-order diagnostic for the top-k algorithms on the real matrices",
+  "matrices": [
+    "Gemma4-v3-bidir",
+    "Gemma4-v3-uni",
+    "Gemma4-v2",
+    "Qwen3-v3-bidir",
+    "llama-v2"
+  ],
+  "ks": [
+    10,
+    50
+  ],
+  "n_perm": 100,
+  "measure": "mean input-position percentile of the k objects returned, 100 * pos / (N - 1)"
+}

@@ -1,0 +1,57 @@
+-- llama-v2, input order perm: 30 runs ...
+-- llama-v2, input order file: 30 runs ...
+-- Gemma4-v2, input order perm: 30 runs ...
+-- Gemma4-v2, input order file: 30 runs ...
+-- Gemma4-v3-uni, input order perm: 30 runs ...
+-- Gemma4-v3-uni, input order file: 30 runs ...
+-- Gemma4-v3-bidir, input order perm: 30 runs ...
+-- Gemma4-v3-bidir, input order file: 30 runs ...
+-- Qwen3-v3-bidir, input order perm: 30 runs ...
+-- Qwen3-v3-bidir, input order file: 30 runs ...
+
+Mean ρ to the reference (95 % CI):
+method                       bt_on_pairs  bt_random_equal  sort
+input_order matrix                                             
+file        Gemma4-v2              0.809            0.900 0.804
+            Gemma4-v3-bidir        0.904            0.926 0.937
+            Gemma4-v3-uni          0.842            0.933 0.904
+            Qwen3-v3-bidir         0.850            0.867 0.806
+            llama-v2               0.701            0.751 0.571
+perm        Gemma4-v2              0.812            0.897 0.828
+            Gemma4-v3-bidir        0.898            0.925 0.933
+            Gemma4-v3-uni          0.829            0.933 0.896
+            Qwen3-v3-bidir         0.830            0.859 0.799
+            llama-v2               0.653            0.756 0.569
+
+Paired differences:
+         matrix input_order  tie_rate  budget_min  budget_max  budget_mean          method          vs  n_runs  diff_mean  diff_ci95  share_method_better  sign_test_p
+      Gemma4-v2        file    0.3112         951        1482    1220.0333 bt_random_equal        sort      30     0.0956     0.0168               1.0000       0.0000
+      Gemma4-v2        file    0.3112         951        1482    1220.0333 bt_random_equal bt_on_pairs      30     0.0904     0.0125               1.0000       0.0000
+      Gemma4-v2        file    0.3112         951        1482    1220.0333     bt_on_pairs        sort      30     0.0052     0.0092               0.6000       0.3616
+      Gemma4-v2        perm    0.3112         703        1572    1191.8333 bt_random_equal        sort      30     0.0691     0.0212               1.0000       0.0000
+      Gemma4-v2        perm    0.3112         703        1572    1191.8333 bt_random_equal bt_on_pairs      30     0.0854     0.0174               1.0000       0.0000
+      Gemma4-v2        perm    0.3112         703        1572    1191.8333     bt_on_pairs        sort      30    -0.0163     0.0119               0.2667       0.0161
+Gemma4-v3-bidir        file    0.1835        1145        1809    1323.4667 bt_random_equal        sort      30    -0.0112     0.0065               0.2333       0.0052
+Gemma4-v3-bidir        file    0.1835        1145        1809    1323.4667 bt_random_equal bt_on_pairs      30     0.0217     0.0114               0.7667       0.0052
+Gemma4-v3-bidir        file    0.1835        1145        1809    1323.4667     bt_on_pairs        sort      30    -0.0329     0.0080               0.0000       0.0000
+Gemma4-v3-bidir        perm    0.1835        1105        1680    1302.1667 bt_random_equal        sort      30    -0.0080     0.0084               0.1667       0.0003
+Gemma4-v3-bidir        perm    0.1835        1105        1680    1302.1667 bt_random_equal bt_on_pairs      30     0.0268     0.0111               0.8667       0.0001
+Gemma4-v3-bidir        perm    0.1835        1105        1680    1302.1667     bt_on_pairs        sort      30    -0.0347     0.0095               0.0333       0.0000
+  Gemma4-v3-uni        file    0.2109        1320        1869    1589.2667 bt_random_equal        sort      30     0.0290     0.0070               0.9667       0.0000
+  Gemma4-v3-uni        file    0.2109        1320        1869    1589.2667 bt_random_equal bt_on_pairs      30     0.0907     0.0170               1.0000       0.0000
+  Gemma4-v3-uni        file    0.2109        1320        1869    1589.2667     bt_on_pairs        sort      30    -0.0618     0.0142               0.0333       0.0000
+  Gemma4-v3-uni        perm    0.2109        1280        1957    1575.1000 bt_random_equal        sort      30     0.0368     0.0102               0.9667       0.0000
+  Gemma4-v3-uni        perm    0.2109        1280        1957    1575.1000 bt_random_equal bt_on_pairs      30     0.1042     0.0187               1.0000       0.0000
+  Gemma4-v3-uni        perm    0.2109        1280        1957    1575.1000     bt_on_pairs        sort      30    -0.0674     0.0137               0.0000       0.0000
+ Qwen3-v3-bidir        file    0.3870         651        1226     888.2667 bt_random_equal        sort      30     0.0612     0.0235               0.9000       0.0000
+ Qwen3-v3-bidir        file    0.3870         651        1226     888.2667 bt_random_equal bt_on_pairs      30     0.0165     0.0149               0.7000       0.0428
+ Qwen3-v3-bidir        file    0.3870         651        1226     888.2667     bt_on_pairs        sort      30     0.0447     0.0114               1.0000       0.0000
+ Qwen3-v3-bidir        perm    0.3870         642        1124     848.1000 bt_random_equal        sort      30     0.0597     0.0192               0.8667       0.0001
+ Qwen3-v3-bidir        perm    0.3870         642        1124     848.1000 bt_random_equal bt_on_pairs      30     0.0285     0.0165               0.7000       0.0428
+ Qwen3-v3-bidir        perm    0.3870         642        1124     848.1000     bt_on_pairs        sort      30     0.0312     0.0132               0.8667       0.0001
+       llama-v2        file    0.5627         506         751     624.4667 bt_random_equal        sort      30     0.1799     0.0472               1.0000       0.0000
+       llama-v2        file    0.5627         506         751     624.4667 bt_random_equal bt_on_pairs      30     0.0494     0.0348               0.6667       0.0987
+       llama-v2        file    0.5627         506         751     624.4667     bt_on_pairs        sort      30     0.1305     0.0184               1.0000       0.0000
+       llama-v2        perm    0.5627         530         785     649.4333 bt_random_equal        sort      30     0.1870     0.0412               1.0000       0.0000
+       llama-v2        perm    0.5627         530         785     649.4333 bt_random_equal bt_on_pairs      30     0.1033     0.0396               0.8333       0.0003
+       llama-v2        perm    0.5627         530         785     649.4333     bt_on_pairs        sort      30     0.0837     0.0118               1.0000       0.0000

@@ -1,0 +1,31 @@
+-- Gemma4-v3-bidir
+-- Gemma4-v3-uni
+-- Gemma4-v2
+-- Qwen3-v3-bidir
+-- llama-v2
+         matrix algorithm  same_input_mean  same_input_min  other_input_mean  other_input_min  rho_reference_mean
+Gemma4-v3-bidir quicksort            0.901           0.778             0.868            0.746               0.934
+Gemma4-v3-bidir     merge            1.000           1.000             0.806            0.722               0.881
+Gemma4-v3-bidir  heapsort            1.000           1.000             0.551            0.386               0.649
+Gemma4-v3-bidir insertion            1.000           1.000             0.040           -0.112               0.169
+Gemma4-v3-bidir    bubble            1.000           1.000             0.040           -0.112               0.169
+  Gemma4-v3-uni quicksort            0.846           0.646             0.803            0.639               0.894
+  Gemma4-v3-uni     merge            1.000           1.000             0.734            0.669               0.828
+  Gemma4-v3-uni  heapsort            1.000           1.000             0.394            0.147               0.440
+  Gemma4-v3-uni insertion            1.000           1.000             0.034           -0.116               0.135
+  Gemma4-v3-uni    bubble            1.000           1.000             0.034           -0.116               0.135
+      Gemma4-v2 quicksort            0.712           0.366             0.625            0.254               0.802
+      Gemma4-v2     merge            1.000           1.000             0.504            0.362               0.667
+      Gemma4-v2  heapsort            1.000           1.000             0.157           -0.001               0.121
+      Gemma4-v2 insertion            1.000           1.000             0.007           -0.149               0.062
+      Gemma4-v2    bubble            1.000           1.000             0.007           -0.149               0.062
+ Qwen3-v3-bidir quicksort            0.763           0.571             0.646            0.441               0.805
+ Qwen3-v3-bidir     merge            1.000           1.000             0.428            0.309               0.604
+ Qwen3-v3-bidir  heapsort            1.000           1.000             0.240            0.097               0.360
+ Qwen3-v3-bidir insertion            1.000           1.000             0.027           -0.127               0.062
+ Qwen3-v3-bidir    bubble            1.000           1.000             0.027           -0.127               0.062
+       llama-v2 quicksort            0.550           0.188             0.377            0.118               0.598
+       llama-v2     merge            1.000           1.000             0.097           -0.055               0.284
+       llama-v2  heapsort            1.000           1.000             0.039           -0.119              -0.184
+       llama-v2 insertion            1.000           1.000            -0.001           -0.157               0.010
+       llama-v2    bubble            1.000           1.000            -0.001           -0.157               0.010

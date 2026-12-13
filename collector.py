@@ -15,8 +15,8 @@ Differences from the original module:
     top-level comments (the original took it from the name suffix "_eng_v3");
   * only the two backends used for the published matrices are kept: a local
     Ollama server (llama3.1:8b) and an OpenAI-compatible local server such as
-    llama.cpp's llama-server (gemma-4-26B);
-  * one pair per call (the batched submission tested in experiment E8 and the
+    llama.cpp's llama-server (gemma-4-26B, Qwen3-14B);
+  * one pair per call (the batched submission tested in experiment E5 and the
     sorting-driven, pointwise and anchor modes of the original are left out).
 
 The rendered prompts and the stored records are identical to the original

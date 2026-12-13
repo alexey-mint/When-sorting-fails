@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Controlled simulation (article experiment E7, design in Section 2.7).
-ZERO LLM calls.
+"""Controlled simulation (experiment E4, Section 3.7 of the article). ZERO LLM calls.
 
 A synthetic judge with fully controlled properties ranks N objects whose
 hidden strengths are drawn from N(0, 1); the true ranking is the strength
@@ -20,11 +19,11 @@ Input order of the data file is varied separately: "random" permutation,
 (rho = -order_rho).
 
 Per realization ONE full verdict matrix is generated and consumed by all
-nine algorithms — the same protocol as for the real tournaments, where
-every algorithm replays one verdict matrix. Aggregators run on the dense
-matrix with vectorized math equal to the sparse implementations in
-ranklib.aggregators (equivalence is asserted by the authors' test suite);
-sorts run through ranklib.sorts on the ids in input order.
+nine algorithms — the same protocol as on the real matrices, where every
+algorithm replays one verdict matrix. Aggregators run on the dense matrix with
+vectorized math equal to the ported sparse implementations (equivalence is
+asserted by the authors' tests); sorts run through ranklib.sorts on the ids
+in input order.
 """
 import itertools
 import time
@@ -321,10 +320,274 @@ def run_simulation(taus=tuple(round(0.1 * k, 1) for k in range(9)),
     return df
 
 
+# ----------------- equal-budget comparison against the truth -----------------
+# The real-data equal-budget comparison (Table 6) is
+# scored against the judge's own reference, which favors aggregators. Here the
+# same three ways of spending a quicksort budget are scored against the TRUE
+# order, plus random pairs at the connectivity floor d = ln N + 3 and a
+# budget curve in comparisons per object. Sparse pair sets must NOT go through
+# the dense aggregators (they read a zero cell as a played tie); they use
+# bt_theta_pairs, which equals aggregators.bradley_terry_strengths on
+# Matrix.subset (asserted by the authors' tests).
+
+def bt_theta_pairs(n, a, b, out, alpha=1.0, max_iter=1000, tol=1e-9):
+    """Vectorized regularized MM on an arbitrary list of compared pairs:
+    one game per listed pair (a[k], b[k]); out[k] = +1 if a wins, -1 if b
+    wins, 0 for a tie (half a win each); 2*alpha anchor games at strength 1;
+    geometric-mean normalization. Same update, scaling and stopping rule as
+    aggregators.bradley_terry_strengths. Objects without comparisons keep
+    only the anchor games. Returns log-strengths (numpy, length n)."""
+    a = np.asarray(a, dtype=np.int64)
+    b = np.asarray(b, dtype=np.int64)
+    out = np.asarray(out)
+    half = 0.5 * (out == 0)
+    wins = (np.bincount(a, weights=(out > 0) + half, minlength=n)
+            + np.bincount(b, weights=(out < 0) + half, minlength=n))
+    pi = np.ones(n)
+    logpi = np.zeros(n)
+    for _ in range(max_iter):
+        inv = 1.0 / (pi[a] + pi[b])
+        denom = (2.0 * alpha / (pi + 1.0)
+                 + np.bincount(a, weights=inv, minlength=n)
+                 + np.bincount(b, weights=inv, minlength=n))
+        lognew = np.log((wins + alpha) / denom)
+        lognew -= lognew.mean()
+        delta = float(np.abs(lognew - logpi).max())
+        logpi = lognew
+        pi = np.exp(logpi)
+        if delta < tol:
+            break
+    return logpi
+
+
+def graph_connected(n, a, b):
+    """True if the comparison graph on n nodes with edges (a[k], b[k]) is
+    connected (union-find with path halving)."""
+    parent = list(range(n))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    comps = n
+    for x, y in zip(np.asarray(a).tolist(), np.asarray(b).tolist()):
+        rx, ry = find(x), find(y)
+        if rx != ry:
+            parent[rx] = ry
+            comps -= 1
+    return comps == 1
+
+
+BUDGET_D_CURVE = (2, 4, 6, 8, 10, 12, 16, 20, 30, 40)
+# fine curve: reaches below d = 2, where quicksort lands at high tie
+# rates, so the equivalent budget of a sort can be read off by interpolation
+BUDGET_D_CURVE_FINE = (0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 30, 40)
+
+
+def run_budget_realization(n, beta, tie_model, tau, cond_id, rep, master_seed,
+                           alpha=1.0, d_curve=BUDGET_D_CURVE, topk=50,
+                           baselines=False, variants=False, n_pilot=600):
+    """One realization with a random input order -> one row per method:
+
+      quicksort_order      the order quicksort produces (pivot seed = rep);
+      bt_quicksort_pairs   BT on the unique pairs quicksort requested;
+      bt_random_qs_budget  BT on as many uniformly random pairs;
+      bt_random_conn       BT on random pairs at d = ln N + 3 per object;
+      bt_random_d<d>       BT on random pairs at d per object (budget curve);
+      bt_full              BT on the full matrix (ceiling).
+
+    With baselines=True further rows follow, all from
+    their own RNG streams, so the rows above are unchanged:
+
+      <sort>_order / <sort>_coin   quicksort, merge, heapsort with the rule
+                                   "do not swap" and with the coin-flip rule
+                                   (one random decisive verdict per tied pair);
+      quicksort_coin_bt_pairs      BT on the pairs of the coin-flip quicksort;
+      davidson_random_qs_budget,   Davidson tie model on the same random pairs
+      davidson_random_conn         as the BT rows of equal budget;
+      repeated_qs_bt_conn / _2conn BT on pairs of repeated randomized quicksort
+                                   (random input order per run) at the
+                                   connectivity budget and twice it;
+      bt_random_2conn              BT on random pairs at twice that budget.
+
+    With variants=True: heapsort_order (ours;
+    skipped if baselines already emitted it), heapsort_min_order (min-heap,
+    no final reversal) and prp_heapsort_order (the full heapsort of the PRP
+    implementation in llm-rankers, k = n); budget = unique pairs requested.
+
+    Every row carries pilot_tie_hat: the tie rate on n_pilot uniformly random
+    pairs from an own RNG stream (protocol check, Section 4.5 of the article).
+
+    Verdicts and input order come from the same RNG stream as
+    run_realization; random pairs use a separate stream, so adding budget
+    levels does not change the matrix."""
+    rng = np.random.default_rng([master_seed, cond_id, rep])
+    s = rng.standard_normal(n)
+    true_ids = list(np.argsort(-s, kind="stable"))
+    true_ranks = ranks_from_order(true_ids)
+    V, tie_emp = gen_verdicts(s, beta, tie_model, tau, rng)
+    input_ids, _rho = gen_input_order(s, "random", 0.0, rng)
+    prng = np.random.default_rng([master_seed, cond_id, rep, 1])
+    iu, ju = np.triu_indices(n, 1)
+    n_pairs = len(iu)
+    VL = V.tolist()
+    win = lambda i, j: VL[i][j]                           # noqa: E731
+    ids = list(range(n))
+
+    kp = np.random.default_rng([master_seed, cond_id, rep, 4]).choice(
+        n_pairs, size=min(n_pilot, n_pairs), replace=False)
+    pilot_tie_hat = float(np.mean(V[iu[kp], ju[kp]] == 0))
+    base = {"n": n, "beta": beta, "error_rate": error_rate(beta),
+            "tie_model": tie_model, "tau": tau, "rep": rep,
+            "tie_rate_emp": tie_emp, "pilot_tie_hat": pilot_tie_hat}
+    rows = []
+
+    def emit(method, ordered, budget, d, connected=None, extra=None):
+        ranks = ranks_from_order(ordered)
+        t, bt_ = topbot_overlap(ordered, true_ids, k=topk)
+        rows.append({**base, "method": method, "budget": int(budget),
+                     "d_per_object": d, "connected": connected,
+                     "rho_truth": spearman(ranks, true_ranks),
+                     "top": t, "bot": bt_, **(extra or {})})
+
+    def bt_order(a, b):
+        theta = bt_theta_pairs(n, a, b, V[a, b], alpha=alpha)
+        _r, ordered = _ranks_from_scores(
+            {i: float(theta[i]) for i in ids}, ids)
+        return ordered
+
+    def random_pairs(budget):
+        k = prng.choice(n_pairs, size=min(budget, n_pairs), replace=False)
+        return iu[k], ju[k]
+
+    # quicksort and its own pairs
+    q_ordered, q_calls, q_keys = run_sort("quicksort", win, input_ids,
+                                          seed=rep, record_pairs=True)
+    qa = np.array([int(k.split("_")[0]) for k in q_keys])
+    qb = np.array([int(k.split("_")[1]) for k in q_keys])
+    bq = len(q_keys)
+    traj = float(np.mean(V[qa, qb] == 0)) if bq else float("nan")
+    q_extra = {"calls": q_calls, "trajectory_tie_rate": traj}
+    emit("quicksort_order", q_ordered, bq, 2.0 * bq / n, None, q_extra)
+    emit("bt_quicksort_pairs", bt_order(qa, qb), bq, 2.0 * bq / n,
+         graph_connected(n, qa, qb), q_extra)
+    ra, rb = random_pairs(bq)
+    pairs_qs = (ra, rb)
+    emit("bt_random_qs_budget", bt_order(ra, rb), bq, 2.0 * bq / n,
+         graph_connected(n, ra, rb))
+    d_conn = float(np.log(n) + 3.0)
+    b_conn = int(round(n * d_conn / 2.0))
+    ra, rb = random_pairs(b_conn)
+    pairs_conn = (ra, rb)
+    emit("bt_random_conn", bt_order(ra, rb), b_conn, d_conn,
+         graph_connected(n, ra, rb))
+    for d in d_curve:
+        bd = int(round(n * d / 2.0))
+        ra, rb = random_pairs(bd)
+        emit(f"bt_random_d{d:g}", bt_order(ra, rb), bd, float(d),
+             graph_connected(n, ra, rb))
+    theta = bt_theta_dense(V, alpha=alpha)
+    _r, full_ordered = _ranks_from_scores(
+        {i: float(theta[i]) for i in ids}, ids)
+    emit("bt_full", full_ordered, n_pairs, n - 1.0, True)
+    if variants:
+        from .baselines import heapsort_min, prp_heapsort_topk
+
+        def counted(fn, *args):
+            seen = set()
+
+            def w(i, j):
+                seen.add((i, j) if i < j else (j, i))
+                return VL[i][j]
+            return fn(w, *args), len(seen)
+
+        if not baselines:
+            o, c = counted(lambda w, x: run_sort("heapsort", w, x,
+                                                 seed=rep)[0], input_ids)
+            emit("heapsort_order", o, c, 2.0 * c / n)
+        o, c = counted(heapsort_min, input_ids)
+        emit("heapsort_min_order", o, c, 2.0 * c / n)
+        o, c = counted(prp_heapsort_topk, input_ids, n)
+        emit("prp_heapsort_order", o, c, 2.0 * c / n)
+    if not baselines:
+        return rows
+
+    # ---- baselines; own RNG streams --------------------
+    from .baselines import (coin_flip_matrix, davidson_theta_pairs,
+                            repeated_quicksort_pairs)
+    W = coin_flip_matrix(V, [master_seed, cond_id, rep, 2])
+    WL = W.tolist()
+    win_coin = lambda i, j: WL[i][j]                      # noqa: E731
+    for algo in ("quicksort", "merge", "heapsort"):
+        if algo != "quicksort":
+            o, c = run_sort(algo, win, input_ids, seed=rep)
+            emit(f"{algo}_order", o, c, 2.0 * c / n)
+        o, c, ks = run_sort(algo, win_coin, input_ids, seed=rep,
+                            record_pairs=True)
+        emit(f"{algo}_coin", o, len(ks), 2.0 * len(ks) / n)
+        if algo == "quicksort":
+            ca = np.array([int(k.split("_")[0]) for k in ks])
+            cb = np.array([int(k.split("_")[1]) for k in ks])
+            emit("quicksort_coin_bt_pairs", bt_order(ca, cb), len(ks),
+                 2.0 * len(ks) / n, graph_connected(n, ca, cb))
+
+    def dav_order(a, b):
+        theta, _nu = davidson_theta_pairs(n, a, b, V[a, b], alpha=alpha)
+        _r, ordered = _ranks_from_scores(
+            {i: float(theta[i]) for i in ids}, ids)
+        return ordered
+
+    for tag, (a_, b_), bud, d_ in (("qs_budget", pairs_qs, bq, 2.0 * bq / n),
+                                   ("conn", pairs_conn, b_conn, d_conn)):
+        emit(f"davidson_random_{tag}", dav_order(a_, b_), bud, d_,
+             graph_connected(n, a_, b_))
+    order_seed = int(np.random.default_rng(
+        [master_seed, cond_id, rep, 3]).integers(1 << 30))
+    for tag, mult in (("conn", 1), ("2conn", 2)):
+        bud = mult * b_conn
+        keys, n_runs = repeated_quicksort_pairs(win, ids, bud, seed0=rep,
+                                                order_seed0=order_seed)
+        ka = np.array([int(k.split("_")[0]) for k in keys])
+        kb = np.array([int(k.split("_")[1]) for k in keys])
+        emit(f"repeated_qs_bt_{tag}", bt_order(ka, kb), len(keys),
+             2.0 * len(keys) / n, graph_connected(n, ka, kb),
+             {"qs_runs": n_runs})
+    ra, rb = random_pairs(2 * b_conn)
+    emit("bt_random_2conn", bt_order(ra, rb), 2 * b_conn, 2 * d_conn,
+         graph_connected(n, ra, rb))
+    return rows
+
+
+def run_budget_simulation(taus, betas, tie_models=("threshold", "const"),
+                          reps=30, n=400, alpha=1.0, master_seed=20261206,
+                          d_curve=BUDGET_D_CURVE, progress=True,
+                          baselines=False, variants=False, n_pilot=600):
+    """Grid of run_budget_realization -> long DataFrame."""
+    conds = list(itertools.product(tie_models, taus, betas))
+    rows = []
+    t0 = time.time()
+    total = len(conds) * reps
+    done = 0
+    for cond_id, (tie_model, tau, beta) in enumerate(conds):
+        for rep in range(reps):
+            rows.extend(run_budget_realization(
+                n, beta, tie_model, tau, cond_id, rep, master_seed,
+                alpha=alpha, d_curve=d_curve, baselines=baselines,
+                variants=variants, n_pilot=n_pilot))
+            done += 1
+            if progress and done % 100 == 0:
+                el = time.time() - t0
+                print(f"  {done}/{total} realizations ({el:.0f}s elapsed, "
+                      f"~{el / done * (total - done):.0f}s left)", flush=True)
+    return pd.DataFrame(rows)
+
+
 def suitability_table(df, rho_thresholds=(0.90, 0.95)):
-    """Suitability table: per (algorithm, tie_model, beta) the maximal tau at
-    which the WORST-case-over-input-order mean rho_truth still clears each
-    threshold. -1 means the algorithm fails already at tau=0."""
+    """Per (algorithm, tie_model, beta) the maximal tau at which the
+    WORST-case-over-input-order mean rho_truth still clears each threshold.
+    -1 means the algorithm fails already at tau=0."""
     g = (df.groupby(["algorithm", "tie_model", "beta", "tau", "order_kind"])
            ["rho_truth"].mean().reset_index())
     worst = (g.groupby(["algorithm", "tie_model", "beta", "tau"])["rho_truth"]

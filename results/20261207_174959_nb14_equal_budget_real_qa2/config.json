@@ -1,0 +1,17 @@
+{
+  "NB_ID": "nb14_equal_budget_real_qa2",
+  "N_RUNS": 30,
+  "INPUT_ORDERS": [
+    "perm",
+    "file"
+  ],
+  "PERM_SEED0": 1000,
+  "RAND_SEED0": 100,
+  "MATRICES": [
+    "Gemma4-v3-bidir",
+    "Gemma4-v3-uni",
+    "Gemma4-v2",
+    "llama-v2",
+    "Qwen3-v3-bidir"
+  ]
+}

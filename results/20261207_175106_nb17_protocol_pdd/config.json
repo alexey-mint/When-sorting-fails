@@ -1,0 +1,10 @@
+{
+  "purpose": "the protocol of the article on P-DD as held-out data",
+  "pilot_pairs": 600,
+  "tau_max_for_sorting": 0.2,
+  "d_conn": 8.298317366548037,
+  "budget_conn": 830,
+  "budget_2conn": 1660,
+  "draws": 30,
+  "seeds": "draw r: pairs random.Random(30000 + r); permutation random.Random(31000 + r); pivot seed r"
+}

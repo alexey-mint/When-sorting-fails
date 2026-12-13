@@ -5,17 +5,18 @@ Comparisons Under High Tie Rates"** [PLACEHOLDER: journal reference and DOI of
 the article].
 
 The article studies what happens when a ranking is extracted from the pairwise
-verdicts of a large language model (LLM) that often answers "equal". It
-compares nine algorithms: four aggregators (Copeland, win rate, Bradley–Terry,
-Rank Centrality) and five comparison sorts (quicksort, merge, heapsort,
-insertion, bubble). The comparison runs on complete tournaments collected with
-two judges, and on a controlled simulation with a synthetic judge. This
-package contains:
+verdicts of a large language model (LLM) that often answers "equal" or
+contradicts itself. It compares nine algorithms: four aggregators (Copeland,
+win rate, Bradley–Terry, Rank Centrality) and five comparison sorts (quicksort,
+merge sort, heapsort, insertion sort, bubble sort), on complete tournaments
+collected with three judges and in a controlled simulation with a synthetic
+judge. This package contains:
 
-- the verdict matrices of all seven complete tournaments;
+- the verdict matrices of all eight complete tournaments and the verdicts of
+  the batched-submission test;
 - the English translation of the comment corpus;
 - the judge instructions and the code that collected the tournaments;
-- the simulation code;
+- the code of every experiment of the article;
 - the result tables behind every table and figure of the article.
 
 ## Contents
@@ -24,11 +25,17 @@ package contains:
 |---|---|
 | `data/corpus_400-2_en.csv` | English translation of the corpus: 399 "parent – reply" pairs of YouTube comments |
 | `data/README.txt` | Description of the corpus, the same as in its Zenodo record |
-| `data/matrices/` | The seven verdict matrices (`GA2.jsonl` … `PDD.jsonl`) and their metadata `matrices.json` |
+| `data/matrices/` | The eight verdict matrices (`GA2.jsonl` … `PDD.jsonl`) and their metadata `matrices.json` |
+| `data/batch_test/` | The batched-submission test (experiment E5): the list of 1,500 pairs and the verdicts of both regimes |
+| `data/MANIFEST.json`, `data/collection_log.jsonl` | Which file holds which matrix, for the code; the log records of the eight collections |
 | `prompts/` | The judge instructions, verbatim, with `registry.json` and a description |
 | `collector.py`, `tournament.ipynb` | Collection of a complete tournament with an LLM judge and its offline analysis |
-| `ranklib/`, `nb05_simulation.ipynb`, `nb07_thresholds.ipynb` | Controlled simulation (experiment E7) and applicability thresholds; no model calls |
-| `run_connectivity.py` | Connectivity of a random comparison graph (budget scaling) |
+| `ranklib/` | The library: algorithms, metrics, simulation, experiment runners, figure builders; no model calls |
+| `run_tables.py` | The tables that come directly from the matrices (Tables 1, 2, 4, 5, 9) |
+| `run_equal_budget.py`, `run_baselines.py`, `run_topk.py`, `run_scale.py`, `run_variants.py`, `run_mechanism.py` | Equal-budget comparisons, further baselines, top-k selection, large sets, heapsort variants and the phase ablation |
+| `run_validation.py` | The translated corpus, P-DD, the protocol, the Holm correction, cost and accuracy |
+| `nb05_simulation.ipynb`, `nb07_thresholds.ipynb` | Controlled simulation (experiment E4) and applicability thresholds |
+| `run_connectivity.py` | Connectivity of a random comparison graph |
 | `prepare_pdd.py` | Converts the external HolisticEval / P-DD set to the collector's schema |
 | `regen_figures.py`, `figures/` | The figures of the article, rebuilt from the tables in `results/` |
 | `results/` | The runs behind the tables and figures of the article, with `runs_log.jsonl` |
@@ -40,7 +47,7 @@ package contains:
 
 ```bash
 pip install -r requirements.txt
-python -X utf8 regen_figures.py          # the figures of the article from results/
+python -X utf8 regen_figures.py --paper  # the figures of the article from results/
 python -X utf8 run_connectivity.py       # a few seconds
 jupyter notebook nb05_simulation.ipynb   # QUICK=True: a smoke run in a minute or two
 ```
@@ -56,7 +63,7 @@ https://doi.org/10.5281/zenodo.23014057; `data/corpus_400-2_en.csv` is the
 same file. Please cite the Zenodo record when you use the corpus.
 
 Comments under one YouTube video; the enriched subsample (internal label
-`400-2`) of Section 2.1 of the article. In line with the YouTube data policy
+`400-2`) of Section 3.1 of the article. In line with the YouTube data policy
 the original comments are not published. The file holds their English
 translation, made by the GPT6-Astra model. The model was instructed to render
 the meaning rather than the letter, including the deliberate spelling
@@ -83,7 +90,7 @@ The values of `_parent_method`:
 
 The rows are in the order of the original subsample. This order is not random
 with respect to the judging criterion: extreme cases were added by hand
-(Section 2.1). That matters for the input-order experiments.
+(Section 3.1). That matters for the input-order experiments.
 
 The published file is anonymized. In the authors' working data, user names
 were replaced by pseudonyms such as user1 and user2. The pseudonyms were used
@@ -126,17 +133,19 @@ from the key order of the file.
 | GA2 | Gemma4:26 | authenticity (ru) | both orders | corpus (Russian) | 158,802 | 18.35 % |
 | GA1 | Gemma4:26 | authenticity (ru) | one call, random order | corpus (Russian) | 79,401 | 21.09 % |
 | GR1 | Gemma4:26 | relevance (ru) | one call, random order | corpus (Russian) | 79,401 | 31.12 % |
+| QA2 | Qwen3-14B | authenticity (ru) | both orders | corpus (Russian) | 158,802 | 38.70 % |
 | LR2 | llama3.1:8b | relevance (ru) | both orders | corpus (Russian) | 158,802 | 56.27 % |
 | GA2_en_ru | Gemma4:26 | authenticity (ru) | both orders | corpus (English) | 158,802 | 16.85 % |
 | GA2_en | Gemma4:26 | authenticity (en) | both orders | corpus (English) | 158,802 | 16.30 % |
 | PDD | Gemma4:26 | coherence (en) | both orders | P-DD | 39,800 | 28.57 % |
 
-- Gemma4:26 is gemma-4-26B-A4B-it-GGUF:IQ4_XS, served by llama.cpp's
-  llama-server; llama3.1:8b is llama3.1:8b-instruct-q4_K_M in Ollama.
+- Gemma4:26 is gemma-4-26B-A4B-it-GGUF:IQ4_XS and Qwen3-14B its GGUF file
+  Q6_K, both served by llama.cpp's llama-server; llama3.1:8b is
+  llama3.1:8b-instruct-q4_K_M in Ollama.
 - All runs used temperature 0 and one pair per call.
-- The note for top-level comments was on for the six corpus matrices and off
+- The note for top-level comments was on for the seven corpus matrices and off
   for P-DD.
-- The ids of all six corpus matrices refer to the rows of
+- The ids of all seven corpus matrices refer to the rows of
   `corpus_400-2_en.csv`; the translation keeps the row order of the Russian
   original.
 
@@ -157,66 +166,86 @@ tables (CSV), and a log (`report.txt`) of one run. `results/runs_log.jsonl` has
 one record per run: code version, parameters, and the SHA256 prefixes of the
 inputs.
 
-| Article | Run folder | Main files |
-|---|---|---|
-| Table 1 | `20260705_222729_nb01_matrix_stats` | `table1_view.csv`, `matrix_stats.csv` |
-| Tables 2, 3; Figure 1 | `20260705_222911_nb02_algorithms_bench` | `methods_long.csv`, `table3_view.csv` |
-| Tables 4–6; Figures 2, 5 | `20260705_223837_nb05_simulation` | `simulation_summary.csv`, `simulation_long.csv` |
-| Tables 7, 8; Figure 4 | `20260705_223451_nb03_input_order` | `input_order_summary.csv`, `input_order_long.csv` |
-| Tables 9, 10; Figure 6 | `20260705_223100_nb04_budget_curves` | `budget_summary.csv`, `qsort_trajectory_bt.csv` |
-| Table 11 (E8) | `20260706_232020_nb06_batch_test` | `shares.csv`, `summary.json`, `report.txt` |
-| Figure 3; Figures A1, A2; Tables A1–A3 | `20260918_210724_nb07_thresholds`, from the sweep `20260918_120914_nb07_competence_sweep` | `thresholds.csv`, `critical_error_rates.csv` |
-| Budget scaling (Sections 3.4, 3.5, 4) | `20260926_134640_nb11_connectivity` | `connectivity.csv`, `thresholds.csv` |
-| Translated corpus (Section 4) | `20260925_214500_nb08_english_corpus` | `descriptors.csv`, `methods.csv`, `reference_agreement.csv` |
-| Repeated runs (Section 4) | `20260926_141948_nb09_repeat_runs` | `repeat_agreement.csv`, `pivot_seed_agreement.csv`, `pivot_seed_runs.csv` |
-| External set P-DD (Section 4) | `20261002_125400_nb10_external_corpus` | `descriptors.csv`, `methods.csv`, `human_agreement.csv`, `budget.csv` |
+"S" marks the supplement.
+
+| Article | Run folder | Main files | Script |
+|---|---|---|---|
+| Table 1 | `20261207_154423_nb01_matrix_stats` | `table1_view.csv`, `matrix_stats.csv` | `run_tables.py stats` |
+| Tables 2, 4, S2; Figures 3, S1 | `20261207_173411_nb03_input_order` | `input_order_summary.csv`, `input_order_long.csv` | `run_tables.py order` |
+| Tables 3, S3, S4; Figures 1, S4 | `20260705_223837_nb05_simulation` | `simulation_summary.csv`, `simulation_long.csv` | `nb05_simulation.ipynb` |
+| Table 5; Figure S5 | `20261207_181852_nb04_budget_curves` | `budget_summary.csv`, `budget_long.csv` | `run_tables.py budget` |
+| Table 6 | `20261207_174959_nb14_equal_budget_real_qa2` | `equal_budget_real_summary.csv`, `equal_budget_real_paired.csv` | `run_equal_budget.py --real` |
+| Tables 7, S9, S11–S14; Section S10.1 | `20261206_115840_nb18_equal_budget_fine` | `equal_budget_long.csv` and the summaries | `run_equal_budget.py --fine` |
+| Tables 8, S17, S18 | `20261207_190825_nb22_topk` | `topk_real_summary.csv`, `topk_sim_summary.csv` | `run_topk.py` |
+| Table 9 | `20260706_232020_nb06_batch_test` | `shares.csv`, `summary.json`, `report.txt` | `run_tables.py batch` |
+| Figures 2, S2, S3; Tables S5–S7 | `20260918_210724_nb07_thresholds`, from the sweep `20260918_120914_nb07_competence_sweep` | `thresholds.csv`, `critical_error_rates.csv` | `nb07_thresholds.ipynb` |
+| Table S8 | `20261207_175225_nb16_implementation_variants_qa2` | `variants_summary.csv` | `run_variants.py` |
+| Table S10 | `20261207_173415_nb19_heap_mechanism_qa2` | `heap_mechanism_sim_summary.csv`, `heap_mechanism_real_summary.csv` | `run_mechanism.py` |
+| Tables S15, S16; Section S8.2 | `20261207_175043_nb15_baselines_real_qa2`, `20261205_220620_nb15_baselines_sim` | `baselines_*_summary.csv` | `run_baselines.py` |
+| Table S19 | `20261207_192038_nb23_scale` | `scale_summary.csv` | `run_scale.py` |
+| Table S21 | `20261208_093304_nb26_multiple_comparisons` | the counts per family | `run_validation.py --which holm` |
+| Table S22 | `20261208_101153_nb27_cost_accuracy` | `cost_accuracy_summary.csv` | `run_validation.py --which cost` |
+| Table S23; Section S10.1 | `20261207_175106_nb17_protocol_pdd`, `20261207_175113_nb20_protocol_qa2` | `protocol_*_summary.csv` | `run_validation.py --which pdd`, `qa2` |
+| Table S24 | `20261208_000107_nb24_topk_pdd` | `topk_pdd_summary.csv` | `run_validation.py --which pdd_topk` |
+| Sections 4.6, S10: translated corpus, P-DD | `20260925_214500_nb08_english_corpus`, `20261002_125400_nb10_external_corpus`, `20261213_111629_nb28_permuted_external` | `descriptors.csv`, `budget.csv`, `permuted_external_summary.csv` | `run_validation.py --which eng`, `ext`, `perm_ext` |
+| Section 3.2: trajectory tie rate | `20261207_182201_nb12_trajectory_ties` | the tables of the run | `run_validation.py --which traj` |
+| Sections 4.3, S7.3: ties by distance | `20261207_175134_nb21_tie_profile` | the tables of the run | `run_validation.py --which ties` |
+| Section 4.4: connectivity | `20260926_134640_nb11_connectivity` | `connectivity.csv`, `thresholds.csv` | `run_connectivity.py` |
+| Section S8.3: input order of top-k | `20261208_000118_nb25_topk_input_order` | the tables of the run | `run_validation.py --which topk_input` |
+
+Four runs are not quoted in the article: `20261207_154501_nb02_algorithms_bench`
+(one run per matrix on the file order), `20261213_115127_nb29_rerun_agreement`
+(agreement between repeated runs of a sort), and `20260705_222729_nb01_matrix_stats`
+with `20260705_222911_nb02_algorithms_bench`, earlier runs over four matrices
+that nb05 reads.
 
 Notes on the result tables:
 
 - They use the labels of the authors' stand in the `matrix` column: `llama-v2`
-  = LR2, `Gemma4-v2` = GR1, `Gemma4-v3-uni` = GA1, `Gemma4-v3-bidir` = GA2.
+  = LR2, `Gemma4-v2` = GR1, `Gemma4-v3-uni` = GA1, `Gemma4-v3-bidir` = GA2,
+  `Qwen3-v3-bidir` = QA2.
 - The logs of the stand were written in Russian. Their labels and headings
   were translated into English for this package; the numbers are unchanged.
 - The authenticity instruction is called `auth_v3` throughout the package; the
   authors' original logs name it `relevance_v3` (see `prompts/README.md`).
-- Inputs that are not published carry neutral names in `config.json`,
-  `timing.csv` and `runs_log.jsonl`: `corpus_400-2_ru.csv`, the E8 files
-  `E8_*`, and the observational runs `obs_*`.
+- The Russian original of the corpus, which is not published, appears as
+  `corpus_400-2_ru.csv` in `timing.csv` and `collection_log.jsonl`.
 
 ## What is not included
 
 - The Russian original of the corpus.
-- The verdicts of the batched-submission test E8 and of the observational
-  phase.
-- The analysis code behind the runs nb01–nb04, nb06 and nb08–nb10.
+- The P-DD set (see above).
 
-These are available from the authors on request. The simulation (E7), the
-thresholds, the connectivity check and the collection of tournaments can be
-run from this package.
+Everything else behind the article is in this package: all experiments except
+the collection of verdicts run without a language model.
 
 ## Verification
 
-Reruns from this package were compared with the published files:
+Reruns from a clean copy of this package were compared with the published files:
 
-- **Simulation (nb05).** The full grid of `nb05_simulation.ipynb` reproduces
-  `simulation_long.csv`, `simulation_summary.csv`, `suitability.csv`,
-  `field_points.csv`, `report.txt` and `config.json` byte for byte.
-- **Thresholds (nb07).** Computed from the published sweep, `thresholds.csv`,
-  `critical_error_rates.csv` and `report.txt` are identical. The three
-  threshold figures are byte-identical to Figures 3, A1 and A2 of the article.
-- **Connectivity.** All tables of `run_connectivity.py` are identical.
+- **Runs on the verdict matrices** (`run_tables.py`, `run_equal_budget.py
+  --real`, `run_baselines.py --real`, `run_variants.py`, `run_mechanism.py`,
+  `run_validation.py --which all`, `run_connectivity.py`): every table and every
+  `report.txt` is identical byte for byte.
+- **Long simulations** (`nb05`, `run_equal_budget.py --fine`,
+  `run_baselines.py --sim`, `run_topk.py`, `run_scale.py`): the first
+  realization of every grid point was recomputed, and its rows are identical to
+  the published ones (the timing column of `run_scale.py` aside). The full grid of `nb05` had been reproduced byte for byte
+  in September 2026.
+- **Thresholds (nb07)**, computed from the published sweep: identical up to
+  rounding in the 16th digit.
+- **Figures.** `regen_figures.py --paper` reproduces the figure files of the
+  article.
 - **P-DD.** `prepare_pdd.py` reproduces the file the PDD matrix was collected
   on.
-- **Collector.** `collector.py` was compared with the original collection code
-  using a stub judge, for all seven configurations. The prompts sent and the
-  records stored are identical.
-- **Tournament analysis.** Phase B of `tournament.ipynb` on the published PDD
-  matrix reproduces the authors' original report.
-- **Figures.** The figures in `figures/` are pixel-identical to the authors'
-  figure set of 20 July 2026.
+- **Collector.** With a stub judge, `collector.py` sends the same prompts and
+  stores the same records as the original collection code for the seven
+  configurations of the first matrices. QA2 uses the configuration of GA2 with
+  another model.
 
-The environment was Python 3.10 with numpy 2.2.2, pandas 2.2.3 and
-matplotlib 3.10.0, on Windows.
+`config.json` can differ in the name of the run, and that of `--which holm` in
+the paths of its inputs. The environment was Python 3.12 with numpy 2.5.1,
+pandas 2.3.3 and matplotlib 3.11.1, on Windows.
 
 ## License
 

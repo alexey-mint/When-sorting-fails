@@ -19,9 +19,10 @@
       "matrices": [
         "GA2",
         "GA1",
+        "QA2",
         "GA2_en_ru"
       ],
-      "note": "Authenticity: a live human reaction vs a bot reply, planted message or flaming. Also used unchanged on the English translation (GA2_en_ru). In the authors' logs and in results/ it is named relevance_v3."
+      "note": "Authenticity: a live human reaction vs a bot reply, planted message or flaming. Also used unchanged on the English translation (GA2_en_ru). In the authors' logs it is named relevance_v3."
     },
     "auth_eng_v3": {
       "file": "auth_eng_v3.txt",

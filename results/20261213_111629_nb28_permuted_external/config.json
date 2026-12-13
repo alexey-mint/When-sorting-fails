@@ -1,0 +1,6 @@
+{
+  "purpose": "sorting algorithms on P-DD and on the translated corpus, averaged over random input orders",
+  "n_permutations": 100,
+  "quicksort_pivot_seed": 0,
+  "permutations": "P-DD: Random(20260925).sample, as nb10; others: Random(1000 + p).shuffle, as nb03"
+}
